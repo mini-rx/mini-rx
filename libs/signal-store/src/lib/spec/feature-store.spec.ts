@@ -57,7 +57,6 @@ function setupStore(
     actions = TestBed.inject(Actions);
 }
 @Component({
-    changeDetection: ChangeDetectionStrategy.Eager,
     template: undefined,
 })
 class MyComponent {}
@@ -477,7 +476,7 @@ describe('FeatureStore', () => {
             constructor() {
                 super('imperative-state-read', { count: 1, name: '' });
                 effect(() => {
-                    this.state.count; // Imperative state read
+                    const count = this.state.count; // Imperative state read
                     this.effectRunCount++;
                 });
             }

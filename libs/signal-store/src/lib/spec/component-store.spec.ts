@@ -285,7 +285,7 @@ describe('ComponentStore', () => {
             constructor() {
                 super({ count: 1, name: '' });
                 effect(() => {
-                    this.state.count; // Imperative state read
+                    const count = this.state.count; // Imperative state read
                     this.effectRunCount++;
                 });
             }

@@ -27,7 +27,9 @@ export function miniRxToObservable<T>(
     source: Signal<T>,
     options?: ToObservableOptions
 ): Observable<T> {
-    !options?.injector && assertInInjectionContext(miniRxToObservable);
+    if (ngDevMode && !options?.injector) {
+        assertInInjectionContext(miniRxToObservable);
+    }
     const injector = options?.injector ?? inject(Injector);
     const subject = new Subject<T>();
 

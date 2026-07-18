@@ -21,9 +21,11 @@ export function createEffectFn(subSink: ReturnType<typeof createSubSink>) {
         subSink.sink = effectWithDefaultErrorHandler.subscribe();
 
         return ((observableOrValue?: ObservableType | Observable<ObservableType>) => {
-            isObservable(observableOrValue)
-                ? (subSink.sink = observableOrValue.subscribe((v) => subject.next(v)))
-                : subject.next(observableOrValue as ObservableType);
+            if (isObservable(observableOrValue)) {
+                subSink.sink = observableOrValue.subscribe((v) => subject.next(v));
+            } else {
+                subject.next(observableOrValue as ObservableType);
+            }
         }) as unknown as ReturnType;
     }
 

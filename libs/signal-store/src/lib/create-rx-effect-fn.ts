@@ -37,9 +37,11 @@ export function createRxEffectFn() {
                 ? miniRxToObservable(observableOrValue, { injector })
                 : observableOrValue;
 
-            isObservable(observableOrValue)
-                ? (subSink.sink = observableOrValue.subscribe((v) => subject.next(v)))
-                : subject.next(observableOrValue as ObservableType);
+            if (isObservable(observableOrValue)) {
+                subSink.sink = observableOrValue.subscribe((v) => subject.next(v));
+            } else {
+                subject.next(observableOrValue as ObservableType);
+            }
         }) as unknown as ReturnType;
     }
 
