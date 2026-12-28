@@ -308,4 +308,18 @@ describe('ComponentStore', () => {
         expect(counter1Spy.mock.calls).toEqual([[1], [2]]);
         expect(counter1Spy.mock.calls).toEqual([[1], [2]]); // Without queuing the actions we would see here: [[1], [2], [1]]
     });
+
+    it('should throw and not leave open subscriptions when the store is already destroyed', () => {
+        const cs = createComponentStore(counterInitialState);
+        const effect = cs.effect<number>((v$) => v$);
+        cs.destroy();
+
+        const connectSource = new Subject<number>();
+        expect(() => cs.connect({ counter: connectSource })).toThrow('already been destroyed');
+        expect(connectSource.observed).toBe(false);
+
+        const effectSource = new Subject<number>();
+        expect(() => effect(effectSource)).toThrow('already been destroyed');
+        expect(effectSource.observed).toBe(false);
+    });
 });

@@ -12,6 +12,8 @@ export function createConnectFn<StateType>(updateStateCallback: UpdateStateCallb
     return <K extends keyof StateType, ValueType = StateType[K]>(
         dict: Record<K, Observable<ValueType> | Signal<ValueType>>
     ) => {
+        subSink.assertIsNotDestroyed();
+
         const keys: K[] = Object.keys(dict) as K[];
 
         keys.forEach((key) => {

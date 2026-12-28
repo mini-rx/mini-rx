@@ -449,4 +449,51 @@ describe('ComponentStore', () => {
         expect(connectSpy).toHaveBeenCalledTimes(2);
         expect(rxEffectSpy).toHaveBeenCalledTimes(2);
     });
+
+    describe('when the store is already destroyed', () => {
+        @Component({ template: '' })
+        class MyComponent {
+            store = createComponentStore(counterInitialState);
+            effect = this.store.rxEffect<number>((v$) => v$);
+        }
+
+        function getDestroyedComponent(): MyComponent {
+            const fixture = TestBed.createComponent(MyComponent);
+            fixture.detectChanges();
+            fixture.destroy();
+            return fixture.componentInstance;
+        }
+
+        it('should throw and not leave open subscriptions', () => {
+            const { store, effect } = getDestroyedComponent();
+
+            const connectSource = new Subject<number>();
+            expect(() => store.connect({ counter: connectSource })).toThrow(
+                'already been destroyed'
+            );
+            expect(connectSource.observed).toBe(false);
+
+            const effectSource = new Subject<number>();
+            expect(() => effect(effectSource)).toThrow('already been destroyed');
+            expect(effectSource.observed).toBe(false);
+        });
+
+        it('should throw and not read Signals', () => {
+            const { store, effect } = getDestroyedComponent();
+
+            const readSpy = jest.fn();
+            const source = computed(() => {
+                readSpy();
+                return 1;
+            });
+
+            expect(() => store.connect({ counter: source })).toThrow(
+                'Store has already been destroyed'
+            );
+            expect(() => effect(source)).toThrow('Store has already been destroyed');
+
+            TestBed.flushEffects();
+            expect(readSpy).not.toHaveBeenCalled();
+        });
+    });
 });

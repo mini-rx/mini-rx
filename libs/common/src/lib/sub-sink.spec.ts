@@ -46,4 +46,13 @@ describe('subSink', () => {
 
         expect(() => (subSink.sink = subject.subscribe())).toThrow();
     });
+
+    it('should unsubscribe rejected subscriptions', () => {
+        const subSink = createSubSink();
+        subSink.unsubscribe();
+
+        const subject = new Subject();
+        expect(() => (subSink.sink = subject.subscribe())).toThrow();
+        expect(subject.observed).toBe(false);
+    });
 });
