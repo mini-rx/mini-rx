@@ -556,4 +556,16 @@ describe('FeatureStore', () => {
 
         expect(spy).toHaveBeenCalledWith(2);
     });
+
+    it('should not add feature state when setting the initial state after the store was destroyed', () => {
+        const fs = createFeatureStore<CounterState>('lateInit', undefined);
+        fs.destroy();
+
+        expect(() => fs.setInitialState({ counter: 1 })).toThrow('already been destroyed');
+        expect(storeCore.appState.get()['lateInit']).toBe(undefined);
+
+        // The feature key is still available
+        const fs2 = createFeatureStore<CounterState>('lateInit', { counter: 2 });
+        expect(fs2.state).toEqual({ counter: 2 });
+    });
 });

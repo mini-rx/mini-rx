@@ -48,6 +48,7 @@ export class FeatureStore<StateType extends object> implements ComponentStoreLik
     };
 
     private hasFeature = false; // `true` as long as this FeatureStore owns the feature state in the global state object
+    private isDestroyed = false;
     private subSink = createSubSink();
     private assertState = createAssertState(this.constructor.name, this._state);
 
@@ -65,6 +66,10 @@ export class FeatureStore<StateType extends object> implements ComponentStoreLik
     }
 
     setInitialState(initialState: StateType): void {
+        // Check this before adding the feature: otherwise the feature state could not be removed anymore
+        if (this.isDestroyed) {
+            miniRxError('Store has already been destroyed.');
+        }
         this.assertState.isNotInitialized();
 
         storeCore.addFeature<StateType>(
@@ -90,6 +95,7 @@ export class FeatureStore<StateType extends object> implements ComponentStoreLik
     select = this._state.select;
 
     destroy() {
+        this.isDestroyed = true;
         this.subSink.unsubscribe();
 
         // Prevent removing the feature state of another FeatureStore which uses the same feature key
