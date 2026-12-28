@@ -190,4 +190,18 @@ describe('tapResponse', () => {
             expect.any(Error)
         );
     });
+
+    it('should enforce error handling with types', () => {
+        // The functions are never called: this test fails to compile if the types are not correct
+        const invalidCalls = [
+            // @ts-expect-error callbacks are required
+            () => tapResponse(),
+            // @ts-expect-error error callback is required
+            () => tapResponse({ next: noop }),
+            // @ts-expect-error error callback is required
+            () => tapResponse(noop),
+        ];
+
+        expect(invalidCalls.length).toBe(3);
+    });
 });
