@@ -4,7 +4,7 @@ import { ArtStore } from '../../state/art-store.service';
 @Component({
     selector: 'app-pixel-art',
     templateUrl: './pixel-art.component.html',
-    styleUrls: ['./pixel-art.component.scss'],
+    styleUrl: './pixel-art.component.scss',
     host: {
         '(mouseover)': 'artStore.reset()',
     },

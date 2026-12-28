@@ -5,7 +5,7 @@ import { TodoFilter } from '../../models/todo-filter';
 @Component({
     selector: 'app-filter',
     templateUrl: './todo-filter.component.html',
-    styleUrls: ['./todo-filter.component.scss'],
+    styleUrl: './todo-filter.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormField, FormRoot],
 })

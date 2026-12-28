@@ -3,7 +3,7 @@ import { PixelArtComponent } from '../pixel-art/pixel-art.component';
 
 @Component({
     templateUrl: './pixel-art-shell.component.html',
-    styleUrls: ['./pixel-art-shell.component.scss'],
+    styleUrl: './pixel-art-shell.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [PixelArtComponent],
 })

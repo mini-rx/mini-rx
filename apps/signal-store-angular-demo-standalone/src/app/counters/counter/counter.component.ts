@@ -28,8 +28,7 @@ function createCounterStore() {
 @Component({
     selector: 'app-counter',
     templateUrl: './counter.component.html',
-    styleUrls: ['./counter.component.scss'],
-    standalone: true,
+    styleUrl: './counter.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CounterComponent {

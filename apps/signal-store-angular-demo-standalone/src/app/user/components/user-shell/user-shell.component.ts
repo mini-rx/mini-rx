@@ -5,7 +5,7 @@ import { UserFormComponent } from '../user-form/user-form.component';
 @Component({
     selector: 'app-user-shell',
     templateUrl: './user-shell.component.html',
-    styleUrls: ['./user-shell.component.scss'],
+    styleUrl: './user-shell.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [UserFormComponent],
 })

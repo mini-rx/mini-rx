@@ -14,7 +14,7 @@ interface ProductFormModel {
 @Component({
     selector: 'app-product-detail',
     templateUrl: './product-detail.component.html',
-    styleUrls: ['./product-detail.component.scss'],
+    styleUrl: './product-detail.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormField, FormRoot],
 })
@@ -42,7 +42,7 @@ export class ProductDetailComponent {
     readonly productForm = form(
         this.formModel,
         (path) => {
-            disabled(path, () => !this.permissions().canUpdateProducts);
+            disabled(path, { when: () => !this.permissions().canUpdateProducts });
             required(path.productName);
             required(path.productCode);
             required(path.price);

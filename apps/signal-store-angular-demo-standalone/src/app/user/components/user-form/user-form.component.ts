@@ -5,7 +5,7 @@ import { Permissions, User } from '../../state/user-facade.service';
 @Component({
     selector: 'app-user-form',
     templateUrl: './user-form.component.html',
-    styleUrls: ['./user-form.component.scss'],
+    styleUrl: './user-form.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormField],
 })

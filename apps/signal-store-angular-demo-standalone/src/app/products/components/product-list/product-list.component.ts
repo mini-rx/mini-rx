@@ -6,7 +6,7 @@ import { form, FormField } from '@angular/forms/signals';
 @Component({
     selector: 'app-product-list',
     templateUrl: './product-list.component.html',
-    styleUrls: ['./product-list.component.scss'],
+    styleUrl: './product-list.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [CurrencyPipe, FormField],
 })

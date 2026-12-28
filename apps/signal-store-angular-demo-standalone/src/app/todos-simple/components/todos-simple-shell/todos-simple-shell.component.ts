@@ -9,7 +9,7 @@ import { TodoListComponent } from '../../../todos-shared/components/todo-list/to
 @Component({
     imports: [TodoDetailComponent, TodoFilterComponent, TodoListComponent],
     templateUrl: './todos-simple-shell.component.html',
-    styleUrls: ['./todos-simple-shell.component.scss'],
+    styleUrl: './todos-simple-shell.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TodosSimpleShellComponent {

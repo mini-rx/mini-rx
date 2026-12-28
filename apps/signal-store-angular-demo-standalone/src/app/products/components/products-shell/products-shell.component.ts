@@ -7,7 +7,7 @@ import { ProductFilterComponent } from '../product-filter/product-filter.compone
 
 @Component({
     templateUrl: './products-shell.component.html',
-    styleUrls: ['./products-shell.component.scss'],
+    styleUrl: './products-shell.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ProductListComponent, ProductDetailComponent, ProductFilterComponent],
 })

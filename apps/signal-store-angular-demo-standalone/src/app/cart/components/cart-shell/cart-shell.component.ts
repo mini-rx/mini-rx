@@ -4,7 +4,7 @@ import { CurrencyPipe } from '@angular/common';
 
 @Component({
     templateUrl: './cart-shell.component.html',
-    styleUrls: ['./cart-shell.component.scss'],
+    styleUrl: './cart-shell.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [CurrencyPipe],
 })

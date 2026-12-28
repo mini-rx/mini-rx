@@ -8,7 +8,7 @@ import { TodoFilterComponent } from '../../../todos-shared/components/todo-filte
 
 @Component({
     templateUrl: './todos-shell.component.html',
-    styleUrls: ['./todos-shell.component.scss'],
+    styleUrl: './todos-shell.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TodoDetailComponent, TodoListComponent, TodoFilterComponent],
 })

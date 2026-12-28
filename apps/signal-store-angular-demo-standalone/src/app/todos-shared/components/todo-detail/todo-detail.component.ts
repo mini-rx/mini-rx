@@ -6,7 +6,7 @@ import { form, FormField, FormRoot, required } from '@angular/forms/signals';
     imports: [FormField, FormRoot],
     selector: 'app-todo-detail',
     templateUrl: './todo-detail.component.html',
-    styleUrls: ['./todo-detail.component.scss'],
+    styleUrl: './todo-detail.component.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TodoDetailComponent {
