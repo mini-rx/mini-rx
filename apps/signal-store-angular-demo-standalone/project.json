@@ -64,6 +64,9 @@
                 "development": {
                     "buildTarget": "signal-store-angular-demo-standalone:build:development"
                 }
+            },
+            "readyWhen": {
+                "signal": true
             }
         },
         "extract-i18n": {
@@ -71,10 +74,6 @@
             "options": {
                 "buildTarget": "signal-store-angular-demo-standalone:build"
             }
-        },
-        "lint": {
-            "executor": "@nx/eslint:lint",
-            "outputs": ["{options.outputFile}"]
         },
         "test": {
             "options": {
@@ -89,6 +88,10 @@
         },
         "serve-static": {
             "executor": "@nx/web:file-server",
+            "readyWhen": {
+                "signal": true
+            },
+            "dependsOn": ["build"],
             "options": {
                 "buildTarget": "signal-store-angular-demo-standalone:build"
             }

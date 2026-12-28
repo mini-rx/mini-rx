@@ -71,6 +71,9 @@
                 "development": {
                     "buildTarget": "mini-rx-angular-demo:build:development"
                 }
+            },
+            "readyWhen": {
+                "signal": true
             }
         },
         "extract-i18n": {
@@ -78,9 +81,6 @@
             "options": {
                 "buildTarget": "mini-rx-angular-demo:build"
             }
-        },
-        "lint": {
-            "executor": "@nx/eslint:lint"
         },
         "test": {
             "options": {

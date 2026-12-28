@@ -32,12 +32,6 @@
         "@schematics/angular:service": {
             "type": "service"
         },
-        "@nx/angular:scam": {
-            "type": "component"
-        },
-        "@nx/angular:scam-directive": {
-            "type": "directive"
-        },
         "@nx/angular:guard": {
             "typeSeparator": "."
         },
@@ -80,28 +74,6 @@
         "e2e": {
             "inputs": ["default", "^production"],
             "cache": true
-        },
-        "@nx/jest:jest": {
-            "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"],
-            "cache": true,
-            "options": {
-                "passWithNoTests": true
-            },
-            "configurations": {
-                "ci": {
-                    "ci": true,
-                    "codeCoverage": true
-                }
-            }
-        },
-        "@nx/eslint:lint": {
-            "inputs": [
-                "default",
-                "^default",
-                "{workspaceRoot}/eslint.config.mjs",
-                "{workspaceRoot}/tools/eslint-rules/**/*"
-            ],
-            "cache": true
         }
     },
     "namedInputs": {
@@ -126,6 +98,42 @@
             "options": {
                 "targetName": "test"
             }
+        },
+        {
+            "plugin": "@nx/rollup/plugin",
+            "options": {
+                "buildTargetName": "build"
+            }
+        },
+        {
+            "plugin": "@nx/cypress/plugin",
+            "options": {
+                "targetName": "e2e",
+                "ciTargetName": "e2e-ci",
+                "componentTestingTargetName": "component-test",
+                "openTargetName": "open-cypress",
+                "installBinary": false
+            }
+        },
+        {
+            "plugin": "@nx/eslint/plugin",
+            "options": {
+                "cwd": "workspaceRoot",
+                "targetName": "lint"
+            },
+            "include": [
+                "apps/mini-rx-angular-demo/**/*",
+                "apps/mini-rx-angular-demo-e2e/**/*",
+                "apps/signal-store-angular-demo-standalone/**/*",
+                "apps/signal-store-angular-demo-standalone-e2e/**/*",
+                "libs/common/**/*",
+                "libs/mini-rx-store/**/*",
+                "libs/mini-rx-store-ng/**/*",
+                "libs/signal-store/**/*"
+            ]
         }
-    ]
+    ],
+    "affected": {
+        "legacy": true
+    }
 }

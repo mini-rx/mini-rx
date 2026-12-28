@@ -7,20 +7,9 @@
     "implicitDependencies": ["mini-rx-angular-demo"],
     "targets": {
         "e2e": {
-            "executor": "@nx/cypress:cypress",
             "options": {
-                "cypressConfig": "apps/mini-rx-angular-demo-e2e/cypress.json",
-                "devServerTarget": "mini-rx-angular-demo:serve:development"
-            },
-            "configurations": {
-                "production": {
-                    "devServerTarget": "mini-rx-angular-demo:serve:production"
-                }
+                "config-file": "./cypress.config.ts"
             }
-        },
-        "lint": {
-            "executor": "@nx/eslint:lint",
-            "outputs": ["{options.outputFile}"]
         }
     }
 }

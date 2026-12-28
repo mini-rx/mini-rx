@@ -2,6 +2,10 @@
     "extends": "./tsconfig.json",
     "compilerOptions": {
         "outDir": "../../dist/out-tsc",
+        "paths": {
+            "@mini-rx/common": ["dist/libs/common"],
+            "mini-rx-store": ["dist/libs/mini-rx-store"]
+        },
         "declaration": true,
         "declarationMap": true,
         "inlineSources": true,

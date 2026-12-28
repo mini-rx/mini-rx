@@ -7,12 +7,13 @@
     "tags": ["scope:signal-store"],
     "targets": {
         "build": {
-            "executor": "@nx/angular:package",
+            "executor": "@angular/build:library",
             "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
             "defaultConfiguration": "production",
             "options": {
-                "project": "libs/signal-store/ng-package.json",
-                "tsConfig": "libs/signal-store/tsconfig.lib.json"
+                "outputPath": "dist/libs/signal-store",
+                "tsConfig": "libs/signal-store/tsconfig.lib.json",
+                "allowedNonPeerDependencies": ["@mini-rx/common"]
             },
             "configurations": {
                 "production": {
@@ -31,10 +32,6 @@
                     "coverage": true
                 }
             }
-        },
-        "lint": {
-            "executor": "@nx/eslint:lint",
-            "outputs": ["{options.outputFile}"]
         },
         "version": {
             "executor": "@jscutlery/semver:version",

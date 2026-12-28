@@ -7,11 +7,11 @@
     "tags": ["scope:mini-rx-store-ng"],
     "targets": {
         "build": {
-            "executor": "@nx/angular:package",
+            "executor": "@angular/build:library",
             "outputs": ["{workspaceRoot}/dist/libs/mini-rx-store-ng"],
             "defaultConfiguration": "production",
             "options": {
-                "project": "libs/mini-rx-store-ng/ng-package.json",
+                "outputPath": "dist/libs/mini-rx-store-ng",
                 "tsConfig": "libs/mini-rx-store-ng/tsconfig.lib.json"
             },
             "configurations": {
@@ -31,9 +31,6 @@
                     "coverage": true
                 }
             }
-        },
-        "lint": {
-            "executor": "@nx/eslint:lint"
         },
         "version": {
             "executor": "@jscutlery/semver:version",
