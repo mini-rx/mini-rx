@@ -4,56 +4,11 @@
     </nav>
 
     <div class="container">
-        @if (userFacade.user(); as user) {
-        <div class="form-group">
-            <label for="firstName">First name</label>
-            <input
-                class="form-control"
-                type="text"
-                [ngModel]="user.firstName"
-                (ngModelChange)="userFacade.updateUser({ firstName: $event })"
-                id="firstName"
-                name="firstName"
-                placeholder="First name"
-            />
-        </div>
-        <div class="form-group">
-            <label for="lastName">Last name</label>
-            <input
-                class="form-control"
-                type="text"
-                [ngModel]="user.lastName"
-                (ngModelChange)="userFacade.updateUser({ lastName: $event })"
-                id="lastName"
-                name="lastName"
-                placeholder="Last name"
-            />
-        </div>
-        }
-
-        <div class="card">
-            <div class="card-header d-flex">
-                <span class="flex-grow-1">Permissions</span>
-            </div>
-            <div class="card-body">
-                @if (userFacade.permissions()) {
-                <div class="form-group">
-                    <div class="custom-control custom-switch">
-                        <input
-                            type="checkbox"
-                            class="custom-control-input"
-                            id="canUpdateProducts"
-                            name="canUpdateProducts"
-                            [ngModel]="userFacade.permissions().canUpdateProducts"
-                            (ngModelChange)="userFacade.toggleCanUpdateProducts()"
-                        />
-                        <label class="custom-control-label" for="canUpdateProducts">
-                            CanUpdateProducts
-                        </label>
-                    </div>
-                </div>
-                }
-            </div>
-        </div>
+        <app-user-form
+            [user]="userFacade.user()"
+            [permissions]="userFacade.permissions()"
+            (userChange)="userFacade.updateUser($event)"
+            (permissionsChange)="userFacade.toggleCanUpdateProducts()"
+        ></app-user-form>
     </div>
 </div>

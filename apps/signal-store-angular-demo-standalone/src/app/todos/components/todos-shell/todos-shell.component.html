@@ -4,7 +4,7 @@
         <div class="d-flex flex-grow-1 mb-2 justify-content-between mt-2">
             <button class="btn btn-primary btn-sm" (click)="todosFacade.initNewTodo()">New</button>
             <app-filter
-                (filterUpdate)="todosFacade.updateFilter($event)"
+                (filterChange)="todosFacade.updateFilter($event)"
                 [filter]="filter()"
             ></app-filter>
         </div>

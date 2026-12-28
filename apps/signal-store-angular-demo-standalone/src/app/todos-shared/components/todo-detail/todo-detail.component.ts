@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
 import { Todo } from '../../models/todo';
-import { FormsModule, NgForm } from '@angular/forms';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 
 @Component({
-    imports: [FormsModule],
+    imports: [FormField, FormRoot],
     selector: 'app-todo-detail',
     templateUrl: './todo-detail.component.html',
     styleUrls: ['./todo-detail.component.scss'],
@@ -20,8 +20,23 @@ export class TodoDetailComponent {
 
     readonly closed = output<void>();
 
-    submit(form: NgForm) {
-        const todo: Todo = { ...this.todo(), ...form.value };
+    private readonly formModel = linkedSignal(() => {
+        const { title, isDone, isPrivate, isBusiness } = this.todo();
+        // Signal Forms do not create fields for `undefined` values
+        return {
+            title,
+            isDone,
+            isPrivate: isPrivate ?? false,
+            isBusiness: isBusiness ?? false,
+        };
+    });
+
+    readonly todoForm = form(this.formModel, (path) => required(path.title), {
+        submission: { action: async () => this.save() },
+    });
+
+    private save() {
+        const todo: Todo = { ...this.todo(), ...this.formModel() };
         if (todo.id) {
             this.update.emit(todo);
         } else {

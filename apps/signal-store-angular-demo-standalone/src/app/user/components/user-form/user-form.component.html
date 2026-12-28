@@ -1,0 +1,41 @@
+<div class="form-group">
+    <label for="firstName">First name</label>
+    <input
+        class="form-control"
+        type="text"
+        [formField]="userForm.firstName"
+        id="firstName"
+        placeholder="First name"
+    />
+</div>
+<div class="form-group">
+    <label for="lastName">Last name</label>
+    <input
+        class="form-control"
+        type="text"
+        [formField]="userForm.lastName"
+        id="lastName"
+        placeholder="Last name"
+    />
+</div>
+
+<div class="card">
+    <div class="card-header d-flex">
+        <span class="flex-grow-1">Permissions</span>
+    </div>
+    <div class="card-body">
+        <div class="form-group">
+            <div class="custom-control custom-switch">
+                <input
+                    type="checkbox"
+                    class="custom-control-input"
+                    id="canUpdateProducts"
+                    [formField]="permissionsForm.canUpdateProducts"
+                />
+                <label class="custom-control-label" for="canUpdateProducts">
+                    CanUpdateProducts
+                </label>
+            </div>
+        </div>
+    </div>
+</div>

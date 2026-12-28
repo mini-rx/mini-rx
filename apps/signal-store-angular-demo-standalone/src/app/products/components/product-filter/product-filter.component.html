@@ -1,8 +1,8 @@
-<form [formGroup]="formGroup" class="d-flex m-0">
+<form [formRoot]="searchForm" class="d-flex m-0">
     <div class="mb-0 mr-2">
         <input
             type="text"
-            formControlName="search"
+            [formField]="searchForm"
             class="form-control form-control-sm"
             placeholder="Search products"
         />

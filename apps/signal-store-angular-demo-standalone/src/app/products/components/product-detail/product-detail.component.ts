@@ -1,14 +1,22 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
 import { Product } from '../../models/product';
-import { FormsModule, NgForm } from '@angular/forms';
+import { disabled, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { Permissions } from '../../../user/state/user-facade.service';
+
+interface ProductFormModel {
+    productName: string;
+    productCode: string;
+    starRating: number | null;
+    price: number | null;
+    description: string;
+}
 
 @Component({
     selector: 'app-product-detail',
     templateUrl: './product-detail.component.html',
     styleUrls: ['./product-detail.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [FormsModule],
+    imports: [FormField, FormRoot],
 })
 export class ProductDetailComponent {
     readonly product = input.required<Product>();
@@ -25,10 +33,30 @@ export class ProductDetailComponent {
 
     readonly closed = output<void>();
 
-    submit(form: NgForm) {
+    private readonly formModel = linkedSignal<ProductFormModel>(() => {
+        const { productName, productCode, starRating, price, description } = this.product();
+        // Signal Forms represent empty number inputs with `null` (not `undefined`)
+        return { productName, productCode, starRating, price: price ?? null, description };
+    });
+
+    readonly productForm = form(
+        this.formModel,
+        (path) => {
+            disabled(path, () => !this.permissions().canUpdateProducts);
+            required(path.productName);
+            required(path.productCode);
+            required(path.price);
+        },
+        { submission: { action: async () => this.save() } }
+    );
+
+    private save() {
+        const formValue = this.formModel();
         const newProduct: Product = {
             ...this.product(),
-            ...form.value,
+            ...formValue,
+            starRating: formValue.starRating ?? 0,
+            price: formValue.price ?? undefined,
         };
 
         if (newProduct.id) {

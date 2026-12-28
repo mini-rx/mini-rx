@@ -6,7 +6,7 @@
                 New
             </button>
             <app-filter
-                (filterUpdate)="todosSimpleFacade.updateFilter($event)"
+                (filterChange)="todosSimpleFacade.updateFilter($event)"
                 [filter]="filter()"
             ></app-filter>
         </div>

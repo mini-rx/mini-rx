@@ -2,12 +2,7 @@
     <div class="card-header d-flex">
         <span class="flex-grow-1">Products</span>
         <label>
-            <input
-                class="form-check-input"
-                type="checkbox"
-                [ngModel]="displayCode()"
-                (ngModelChange)="displayCodeChange.emit($event)"
-            />
+            <input class="form-check-input" type="checkbox" [formField]="displayCodeForm" />
             Display Product Code
         </label>
     </div>
