@@ -7,10 +7,11 @@ import {
 } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { map, tap } from 'rxjs';
-import { Actions, createRxEffect, ofType } from '@mini-rx/common';
-import { provideEffects, provideStore } from '../providers';
+import { Action, Actions, createRxEffect, ofType } from '@mini-rx/common';
+import { provideEffects, provideFeature, provideStore } from '../providers';
+import { Store } from '../store';
 import { storeCore } from '../store-core';
-import { destroyStore } from './_spec-helpers';
+import { CounterState, destroyStore } from './_spec-helpers';
 
 describe('provideEffects', () => {
     const effectSpy = jest.fn();
@@ -88,5 +89,54 @@ describe('provideEffects', () => {
             createInjector([provideEffects([])], parent);
         });
         expect(calls).toEqual(['effect1']);
+    });
+
+    describe('order of providers', () => {
+        const counterReducer = (state: CounterState = { counter: 1 }, action: Action) =>
+            action.type === 'inc' ? { counter: state.counter + 1 } : state;
+
+        const stateSpy = jest.fn();
+
+        beforeEach(() => stateSpy.mockClear());
+
+        it('should run effects after the state was updated, also if `provideEffects` is used before `provideStore`', () => {
+            // `Actions` is the only dependency: the effect itself does not make sure that the Store is initialized
+            @Injectable()
+            class ActionsOnlyEffects {
+                effect$ = createRxEffect(
+                    inject(Actions).pipe(
+                        ofType('inc'),
+                        tap(() => stateSpy(storeCore.appState.get()))
+                    ),
+                    { dispatch: false }
+                );
+            }
+
+            createInjector([
+                provideEffects(ActionsOnlyEffects),
+                provideStore({ reducers: { count: counterReducer } }),
+            ]);
+
+            storeCore.dispatch({ type: 'inc' });
+            expect(stateSpy.mock.calls).toEqual([[{ count: { counter: 2 } }]]);
+        });
+
+        it('should create effects after the feature state was added, also if `provideEffects` is used before `provideFeature`', () => {
+            @Injectable()
+            class SelectFeatureStateEffects {
+                constructor() {
+                    const featureState = inject(Store).select((state) => state['someFeature']);
+                    stateSpy(featureState());
+                }
+            }
+
+            createInjector([
+                provideEffects(SelectFeatureStateEffects),
+                provideFeature('someFeature', counterReducer),
+                provideStore({}),
+            ]);
+
+            expect(stateSpy.mock.calls).toEqual([[{ counter: 1 }]]);
+        });
     });
 });

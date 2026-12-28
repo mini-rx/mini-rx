@@ -100,6 +100,11 @@ export function provideFeature<T>(
 
 // Effects
 function effectsProviderFactory(): void {
+    // Make sure that the store and the feature states are initialized before the effects, regardless of the order of the providers:
+    // effects can select state from the store and they run after the state has been updated
+    inject(STORE_PROVIDER, { optional: true });
+    inject(FEATURE_PROVIDER, { optional: true });
+
     const objectsWithEffects = inject(OBJECTS_WITH_EFFECTS);
 
     const effects = fromObjectsWithEffectsToEffects(objectsWithEffects);
