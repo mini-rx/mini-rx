@@ -1,12 +1,10 @@
-import { ChangeDetectionStrategy, Component, model } from '@angular/core';
+import { Component, model } from '@angular/core';
 import { debounce, form, FormField, FormRoot } from '@angular/forms/signals';
 import { TodoFilter } from '../../models/todo-filter';
 
 @Component({
     selector: 'app-filter',
     templateUrl: './todo-filter.component.html',
-    styleUrl: './todo-filter.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormField, FormRoot],
 })
 export class TodoFilterComponent {

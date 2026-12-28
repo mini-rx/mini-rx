@@ -7,7 +7,6 @@ import { UserFacade } from './user/state/user-facade.service';
     imports: [RouterLink, RouterLinkActive, RouterOutlet],
     selector: 'app-root',
     templateUrl: './app.component.html',
-    styleUrl: './app.component.scss',
 })
 export class AppComponent {
     productsFacade = inject(ProductsFacade);

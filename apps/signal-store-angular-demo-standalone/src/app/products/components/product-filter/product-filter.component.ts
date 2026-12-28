@@ -1,11 +1,9 @@
-import { ChangeDetectionStrategy, Component, model } from '@angular/core';
+import { Component, model } from '@angular/core';
 import { debounce, form, FormField, FormRoot } from '@angular/forms/signals';
 
 @Component({
     selector: 'app-product-filter',
     templateUrl: './product-filter.component.html',
-    styleUrl: './product-filter.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormField, FormRoot],
 })
 export class ProductFilterComponent {

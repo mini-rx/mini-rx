@@ -1,5 +1,5 @@
 <div class="list-group">
-    @for (todo of todos(); track todo) {
+    @for (todo of todos(); track todo.id ?? todo.tempId) {
     <button
         type="button"
         class="list-group-item list-group-item-action text-left"

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, model, output } from '@angular/core';
+import { Component, input, model, output } from '@angular/core';
 import { Product } from '../../models/product';
 import { CurrencyPipe } from '@angular/common';
 import { form, FormField } from '@angular/forms/signals';
@@ -7,7 +7,6 @@ import { form, FormField } from '@angular/forms/signals';
     selector: 'app-product-list',
     templateUrl: './product-list.component.html',
     styleUrl: './product-list.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [CurrencyPipe, FormField],
 })
 export class ProductListComponent {

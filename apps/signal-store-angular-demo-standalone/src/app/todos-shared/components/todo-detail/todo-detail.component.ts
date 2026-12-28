@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
+import { Component, input, linkedSignal, output } from '@angular/core';
 import { Todo } from '../../models/todo';
 import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 
@@ -6,8 +6,6 @@ import { form, FormField, FormRoot, required } from '@angular/forms/signals';
     imports: [FormField, FormRoot],
     selector: 'app-todo-detail',
     templateUrl: './todo-detail.component.html',
-    styleUrl: './todo-detail.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TodoDetailComponent {
     readonly todo = input.required<Todo>();

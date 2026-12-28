@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, Signal } from '@angular/core';
+import { Component, inject, Signal } from '@angular/core';
 import { Todo } from '../../../todos-shared/models/todo';
 import { TodoFilter } from '../../../todos-shared/models/todo-filter';
 import { TodosFacade } from '../../state/todos-facade.service';
@@ -8,8 +8,6 @@ import { TodoFilterComponent } from '../../../todos-shared/components/todo-filte
 
 @Component({
     templateUrl: './todos-shell.component.html',
-    styleUrl: './todos-shell.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [TodoDetailComponent, TodoListComponent, TodoFilterComponent],
 })
 export class TodosShellComponent {

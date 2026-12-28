@@ -1,12 +1,10 @@
-import { ChangeDetectionStrategy, Component, model } from '@angular/core';
+import { Component, model } from '@angular/core';
 import { form, FormField } from '@angular/forms/signals';
 import { Permissions, User } from '../../state/user-facade.service';
 
 @Component({
     selector: 'app-user-form',
     templateUrl: './user-form.component.html',
-    styleUrl: './user-form.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormField],
 })
 export class UserFormComponent {

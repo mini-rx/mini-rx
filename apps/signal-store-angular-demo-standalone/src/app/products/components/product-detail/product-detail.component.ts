@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, linkedSignal, output } from '@angular/core';
+import { Component, input, linkedSignal, output } from '@angular/core';
 import { Product } from '../../models/product';
 import { disabled, form, FormField, FormRoot, required } from '@angular/forms/signals';
 import { Permissions } from '../../../user/state/user-facade.service';
@@ -14,8 +14,6 @@ interface ProductFormModel {
 @Component({
     selector: 'app-product-detail',
     templateUrl: './product-detail.component.html',
-    styleUrl: './product-detail.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [FormField, FormRoot],
 })
 export class ProductDetailComponent {

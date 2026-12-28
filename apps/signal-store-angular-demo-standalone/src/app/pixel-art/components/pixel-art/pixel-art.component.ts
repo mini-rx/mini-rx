@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { ArtStore } from '../../state/art-store.service';
 
 @Component({
@@ -8,7 +8,6 @@ import { ArtStore } from '../../state/art-store.service';
     host: {
         '(mouseover)': 'artStore.reset()',
     },
-    changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [ArtStore],
 })
 export class PixelArtComponent {

@@ -7,7 +7,7 @@
         </label>
     </div>
     <ul class="list-group">
-        @for (product of products(); track product) {
+        @for (product of products(); track product.id) {
         <li
             class="list-group-item d-flex align-items-center"
             [class.active]="selectedProduct()?.id === product.id"
