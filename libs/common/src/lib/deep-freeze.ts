@@ -10,22 +10,30 @@
 
 import { isFunction } from './is-function';
 
+// Remember the objects which are already deeply frozen: the unchanged parts of the state do not have to be traversed again for every action
+// `Object.isFrozen` is not sufficient, because an object can be frozen while its nested objects are not
+const deeplyFrozenObjects = new WeakSet<object>();
+
 export function deepFreeze(o: any) {
-    Object.freeze(o);
-
     const oIsFunction = isFunction(o);
-    const hasOwnProp = Object.prototype.hasOwnProperty;
 
-    Object.getOwnPropertyNames(o).forEach(function (prop) {
-        if (
-            hasOwnProp.call(o, prop) &&
-            (oIsFunction ? prop !== 'caller' && prop !== 'callee' && prop !== 'arguments' : true) &&
-            o[prop] !== null &&
-            (typeof o[prop] === 'object' || isFunction(o[prop])) &&
-            !Object.isFrozen(o[prop])
-        ) {
-            deepFreeze(o[prop]);
+    if (o === null || (typeof o !== 'object' && !oIsFunction) || deeplyFrozenObjects.has(o)) {
+        return o;
+    }
+
+    // Typed arrays (e.g. `Uint8Array`) can not be frozen: `Object.freeze` would throw
+    if (ArrayBuffer.isView(o)) {
+        return o;
+    }
+
+    Object.freeze(o);
+    deeplyFrozenObjects.add(o); // Add the object before traversing its properties to support circular references
+
+    Object.getOwnPropertyNames(o).forEach((prop) => {
+        if (oIsFunction && (prop === 'caller' || prop === 'callee' || prop === 'arguments')) {
+            return;
         }
+        deepFreeze(o[prop]);
     });
 
     return o;
