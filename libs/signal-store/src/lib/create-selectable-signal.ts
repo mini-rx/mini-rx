@@ -1,6 +1,5 @@
 import { computed, Signal, untracked, WritableSignal } from '@angular/core';
 import { isSignalSelector, SignalSelector } from './signal-selector';
-import { isKey } from '@mini-rx/common';
 
 type StateSelector<T, R> = (state: T) => R;
 
@@ -18,10 +17,12 @@ function createSelectFn<StateType extends object>(state: Signal<StateType>) {
             return mapFnOrKey(state);
         }
 
-        return computed(() => {
-            const rawState = state();
-            return isKey(rawState, mapFnOrKey) ? rawState[mapFnOrKey] : mapFnOrKey(state());
-        });
+        if (typeof mapFnOrKey === 'function') {
+            return computed(() => mapFnOrKey(state()));
+        }
+
+        // The state is undefined after a FeatureStore was destroyed
+        return computed(() => (state() as StateType | undefined)?.[mapFnOrKey as keyof StateType]);
     }
 
     return select;

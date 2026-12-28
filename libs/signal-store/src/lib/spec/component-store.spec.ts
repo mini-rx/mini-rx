@@ -107,6 +107,15 @@ describe('ComponentStore', () => {
         expect(selectedState()).toBe(1);
     });
 
+    it('should select `undefined` with key if the key does not exist (yet)', () => {
+        const cs = setup<CounterState & { name?: string }>(counterInitialState);
+        const selectedState = cs.select('name');
+        expect(selectedState()).toBe(undefined);
+
+        cs.setState({ name: 'Bruce' });
+        expect(selectedState()).toBe('Bruce');
+    });
+
     it('should select state with callback', () => {
         const cs = setup(counterInitialState);
         const selectedState = cs.select((state) => state.counter);

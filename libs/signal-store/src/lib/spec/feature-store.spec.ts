@@ -24,10 +24,12 @@ import { StoreModule } from '../modules/store.module';
 import { Store } from '../store';
 import {
     Component,
+    createEnvironmentInjector,
     effect,
     EnvironmentInjector,
     inject,
     Injectable,
+    runInInjectionContext,
     signal,
     Signal,
 } from '@angular/core';
@@ -629,6 +631,18 @@ describe('FeatureStore', () => {
             TestBed.flushEffects();
             expect(service.effectRunCount).toBe(1); // increment should not trigger effect!
         });
+    });
+
+    it('should select `undefined` with key after the FeatureStore was destroyed', () => {
+        const injector = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+        const fs = runInInjectionContext(injector, () =>
+            createFeatureStore<CounterState>('selectAfterDestroy', { counter: 1 })
+        );
+        const counter = fs.select('counter');
+        expect(counter()).toBe(1);
+
+        injector.destroy();
+        expect(counter()).toBe(undefined);
     });
 
     describe('Update state inside `effect`', () => {

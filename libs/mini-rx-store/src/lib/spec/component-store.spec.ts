@@ -52,6 +52,16 @@ describe('ComponentStore', () => {
         expect(spy).toHaveBeenCalledWith('Bruce');
     });
 
+    it('should select `undefined` with key if the key does not exist (yet)', () => {
+        const spy = jest.fn();
+        const cs = createComponentStore<CounterState & { name?: string }>(counterInitialState);
+        cs.select('name').subscribe(spy);
+        expect(spy.mock.calls).toEqual([[undefined]]);
+
+        cs.setState({ name: 'Bruce' });
+        expect(spy.mock.calls).toEqual([[undefined], ['Bruce']]);
+    });
+
     it('should select state with callback', () => {
         const spy = jest.fn();
         const cs = createComponentStore(userState);
