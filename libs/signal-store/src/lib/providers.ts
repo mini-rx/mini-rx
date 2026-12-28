@@ -69,6 +69,9 @@ export function provideStore<T>(config: StoreConfig<T>): EnvironmentProviders {
 
 // Feature
 function featureProviderFactory(): void {
+    // Make sure that the store is configured before features are added, regardless of the order of the providers
+    inject(STORE_PROVIDER, { optional: true });
+
     const featureNames = inject(FEATURE_NAMES);
     const reducers = inject(FEATURE_REDUCERS);
     const configs = inject(FEATURE_CONFIGS);

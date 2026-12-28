@@ -138,5 +138,35 @@ describe('provideEffects', () => {
 
             expect(stateSpy.mock.calls).toEqual([[{ counter: 1 }]]);
         });
+
+        it.each([
+            ['store', 'feature', 'effects'],
+            ['store', 'effects', 'feature'],
+            ['feature', 'store', 'effects'],
+            ['feature', 'effects', 'store'],
+            ['effects', 'store', 'feature'],
+            ['effects', 'feature', 'store'],
+        ])('should support the order: %s, %s, %s', (...order) => {
+            @Injectable()
+            class SomeEffects {
+                constructor() {
+                    stateSpy(inject(Store).select((state) => state['anyOrder'])());
+                }
+            }
+
+            const providers: Record<string, EnvironmentProviders> = {
+                store: provideStore({ reducers: { root: counterReducer } }),
+                feature: provideFeature('anyOrder', counterReducer),
+                effects: provideEffects(SomeEffects),
+            };
+
+            createInjector(order.map((v) => providers[v]));
+
+            expect(stateSpy.mock.calls).toEqual([[{ counter: 1 }]]);
+            expect(storeCore.appState.get()).toEqual({
+                root: { counter: 1 },
+                anyOrder: { counter: 1 },
+            });
+        });
     });
 });
