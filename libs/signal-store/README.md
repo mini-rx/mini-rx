@@ -41,7 +41,7 @@ Welcome to **MiniRx Signal Store**, the new state management library from [MiniR
 ### Getting Started
 
 #### Requirements
-* Angular >= 17
+* Angular >= 19
 * RxJS >= 7.8.1
 
 #### Installation
