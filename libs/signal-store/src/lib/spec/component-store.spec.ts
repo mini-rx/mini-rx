@@ -4,7 +4,7 @@ import { Observable, of, pipe, Subject, tap } from 'rxjs';
 import { createComponentStateSelector, createSelector } from '../signal-selector';
 import { ComponentStoreConfig, UndoExtension } from '@mini-rx/common';
 import { TestBed } from '@angular/core/testing';
-import { Component, effect, Injectable, signal } from '@angular/core';
+import { Component, computed, effect, Injectable, signal } from '@angular/core';
 
 function setup<T extends object>(
     initialState: T,
@@ -408,5 +408,45 @@ describe('ComponentStore', () => {
             TestBed.flushEffects();
             expect(service.effectRunCount).toBe(1); // increment should not trigger effect!
         });
+    });
+
+    it('should stop reading connected Signals when the component is destroyed', () => {
+        const source = signal(1);
+        const connectSpy = jest.fn();
+        const rxEffectSpy = jest.fn();
+
+        @Component({ template: '' })
+        class MyComponent {
+            private store = createComponentStore<CounterState>(counterInitialState);
+
+            constructor() {
+                this.store.connect({
+                    counter: computed(() => {
+                        connectSpy(source());
+                        return source();
+                    }),
+                });
+
+                this.store.rxEffect<number>((v$) => v$)(
+                    computed(() => {
+                        rxEffectSpy(source());
+                        return source();
+                    })
+                );
+            }
+        }
+
+        const fixture = TestBed.createComponent(MyComponent);
+        fixture.detectChanges();
+        source.set(2);
+        fixture.detectChanges();
+        expect(connectSpy.mock.calls).toEqual([[1], [2]]);
+        expect(rxEffectSpy.mock.calls).toEqual([[1], [2]]);
+
+        fixture.destroy();
+        source.set(3);
+        TestBed.flushEffects();
+        expect(connectSpy).toHaveBeenCalledTimes(2);
+        expect(rxEffectSpy).toHaveBeenCalledTimes(2);
     });
 });

@@ -1,12 +1,13 @@
-import { EnvironmentInjector, inject, isSignal, Signal } from '@angular/core';
+import { inject, Injector, isSignal, Signal } from '@angular/core';
+import { toObservable } from '@angular/core/rxjs-interop';
 import { isObservable, Observable, Subject } from 'rxjs';
 import { defaultEffectsErrorHandler } from '@mini-rx/common';
-import { miniRxToObservable } from './mini-rx-to-observable';
 import { createSignalStoreSubSink } from './signal-store-sub-sink';
 
 export function createRxEffectFn() {
     const subSink = createSignalStoreSubSink();
-    const injector = inject(EnvironmentInjector);
+    // `toObservable` stops reading the Signal when this injector is destroyed (e.g. together with the component)
+    const injector = inject(Injector);
 
     function rxEffect<
         // Credits for the typings go to NgRx (Component Store): https://github.com/ngrx/platform/blob/13.1.0/modules/component-store/src/component-store.ts#L279-L291
@@ -34,7 +35,7 @@ export function createRxEffectFn() {
         ) => {
             // If we detect a Signal: convert Signal to Observable
             observableOrValue = isSignal(observableOrValue)
-                ? miniRxToObservable(observableOrValue, { injector })
+                ? toObservable(observableOrValue, { injector })
                 : observableOrValue;
 
             isObservable(observableOrValue)
