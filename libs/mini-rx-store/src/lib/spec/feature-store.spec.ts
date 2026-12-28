@@ -444,6 +444,26 @@ describe('FeatureStore', () => {
         expect(actionSpy).toHaveBeenCalledWith({ type: '@mini-rx/tempFsState/destroy' });
     });
 
+    it('should not remove the feature state of another Feature Store when destroyed multiple times', () => {
+        const fs1 = createFeatureStore<CounterState>('sameKey', { counter: 1 });
+        fs1.destroy();
+
+        const fs2 = createFeatureStore<CounterState>('sameKey', { counter: 1 });
+        fs1.destroy(); // e.g. destroyed manually and by Angular (`ngOnDestroy`)
+
+        fs2.setState({ counter: 2 });
+        expect(fs2.state).toEqual({ counter: 2 });
+    });
+
+    it('should not remove the feature state of another Feature Store when destroyed without initial state', () => {
+        const fs1 = createFeatureStore<CounterState>('sameKey2', { counter: 1 });
+        const fs2 = createFeatureStore<CounterState>('sameKey2', undefined);
+        fs2.destroy();
+
+        fs1.setState({ counter: 2 });
+        expect(fs1.state).toEqual({ counter: 2 });
+    });
+
     it('should call FeatureStore.destroy when Angular ngOnDestroy is called', () => {
         const fs: FeatureStore<CounterState> = createFeatureStore<CounterState>(
             'tempFsState',

@@ -47,6 +47,7 @@ export class FeatureStore<StateType extends object> implements ComponentStoreLik
         });
     };
 
+    private hasFeature = false; // `true` as long as this FeatureStore owns the feature state in the global state object
     private subSink = createSubSink();
     private assertState = createAssertState(this.constructor.name, this._state);
 
@@ -70,6 +71,7 @@ export class FeatureStore<StateType extends object> implements ComponentStoreLik
             this._featureKey,
             createFeatureStoreReducer(this.featureId, initialState)
         );
+        this.hasFeature = true;
 
         this.subSink.sink = storeCore.appState
             .select((state) => state[this.featureKey])
@@ -89,7 +91,12 @@ export class FeatureStore<StateType extends object> implements ComponentStoreLik
 
     destroy() {
         this.subSink.unsubscribe();
-        storeCore.removeFeature(this._featureKey);
+
+        // Prevent removing the feature state of another FeatureStore which uses the same feature key
+        if (this.hasFeature) {
+            this.hasFeature = false;
+            storeCore.removeFeature(this._featureKey);
+        }
     }
 
     /**
