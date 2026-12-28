@@ -14,7 +14,6 @@
                 "outputPath": "dist/apps/signal-store-angular-demo-standalone",
                 "index": "apps/signal-store-angular-demo-standalone/src/index.html",
                 "browser": "apps/signal-store-angular-demo-standalone/src/main.ts",
-                "polyfills": ["zone.js"],
                 "tsConfig": "apps/signal-store-angular-demo-standalone/tsconfig.app.json",
                 "assets": [
                     "apps/signal-store-angular-demo-standalone/src/favicon.ico",
