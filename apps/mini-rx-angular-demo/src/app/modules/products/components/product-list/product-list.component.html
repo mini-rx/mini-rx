@@ -16,20 +16,28 @@
         <li
             class="list-group-item d-flex align-items-center"
             [ngClass]="{ active: selectedProduct?.id === product.id }"
-            (click)="productSelect.emit(product)"
         >
-            <span class="flex-grow-1">
-                {{ product.productName }}
-                @if (displayCode) { ({{ product.productCode }}) }
-            </span>
-            <div class="mr-2">
-                {{ product.price | currency }}
-            </div>
+            <button
+                type="button"
+                class="d-flex flex-grow-1 align-items-center text-left bg-transparent border-0 p-0"
+                style="color: inherit"
+                (click)="productSelect.emit(product)"
+            >
+                <span class="flex-grow-1">
+                    {{ product.productName }}
+                    @if (displayCode) { ({{ product.productCode }}) }
+                </span>
+                <span class="mr-2">
+                    {{ product.price | currency }}
+                </span>
+            </button>
             @if (showCartBtn) {
-            <span
+            <button
+                type="button"
+                aria-label="Add {{ product.productName }} to cart"
                 class="btn bi bi-cart-plus-fill text-primary"
-                (click)="$event.stopPropagation(); addToCart.emit(product)"
-            ></span>
+                (click)="addToCart.emit(product)"
+            ></button>
             }
         </li>
         }

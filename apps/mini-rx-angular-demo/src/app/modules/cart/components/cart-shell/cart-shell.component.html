@@ -23,10 +23,12 @@
                             {{ item.total | currency }}
                         </div>
 
-                        <span
+                        <button
+                            type="button"
+                            aria-label="Remove {{ item.productName }} from cart"
                             class="btn bi bi-trash-fill text-danger"
                             (click)="productsStore.removeProductFromCart(item)"
-                        ></span>
+                        ></button>
                     </li>
                     }
                 </ul>

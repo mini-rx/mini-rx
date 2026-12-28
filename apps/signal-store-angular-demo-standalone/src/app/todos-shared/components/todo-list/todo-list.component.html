@@ -1,7 +1,8 @@
-<ul class="list-group">
+<div class="list-group">
     @for (todo of todos; track todo) {
-    <li
-        class="list-group-item"
+    <button
+        type="button"
+        class="list-group-item list-group-item-action text-left"
         [ngClass]="{ active: selectedTodo?.id === todo.id }"
         (click)="selectTodo.emit(todo)"
     >
@@ -11,6 +12,6 @@
         } @if (todo.isPrivate) {
         <span class="badge badge-primary">Private</span>
         }
-    </li>
+    </button>
     }
-</ul>
+</div>
