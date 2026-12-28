@@ -5,17 +5,17 @@
             <input
                 class="form-check-input"
                 type="checkbox"
-                [ngModel]="displayCode"
+                [ngModel]="displayCode()"
                 (ngModelChange)="displayCodeChange.emit($event)"
             />
             Display Product Code
         </label>
     </div>
     <ul class="list-group">
-        @for (product of products; track product) {
+        @for (product of products(); track product) {
         <li
             class="list-group-item d-flex align-items-center"
-            [ngClass]="{ active: selectedProduct?.id === product.id }"
+            [class.active]="selectedProduct()?.id === product.id"
         >
             <button
                 type="button"
@@ -25,7 +25,7 @@
             >
                 <span class="flex-grow-1">
                     {{ product.productName }}
-                    @if (displayCode) { ({{ product.productCode }}) }
+                    @if (displayCode()) { ({{ product.productCode }}) }
                 </span>
                 @if (product.price) {
                 <span class="mr-2">
@@ -33,7 +33,7 @@
                 </span>
                 }
             </button>
-            @if (showCartBtn) {
+            @if (showCartBtn()) {
             <button
                 type="button"
                 aria-label="Add {{ product.productName }} to cart"

@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { Product } from '../../models/product';
-import { CurrencyPipe, NgClass } from '@angular/common';
+import { CurrencyPipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 
 @Component({
@@ -8,27 +8,20 @@ import { FormsModule } from '@angular/forms';
     templateUrl: './product-list.component.html',
     styleUrls: ['./product-list.component.scss'],
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CurrencyPipe, NgClass, FormsModule],
+    imports: [CurrencyPipe, FormsModule],
 })
 export class ProductListComponent {
-    @Input()
-    products: Product[] = [];
+    readonly products = input<Product[]>([]);
 
-    @Input()
-    selectedProduct: Product | undefined;
+    readonly selectedProduct = input<Product>();
 
-    @Input()
-    displayCode = false;
+    readonly displayCode = input(false);
 
-    @Input()
-    showCartBtn = false;
+    readonly showCartBtn = input(false);
 
-    @Output()
-    productSelect = new EventEmitter<Product>();
+    readonly productSelect = output<Product>();
 
-    @Output()
-    displayCodeChange = new EventEmitter<boolean>();
+    readonly displayCodeChange = output<boolean>();
 
-    @Output()
-    addToCart = new EventEmitter<Product>();
+    readonly addToCart = output<Product>();
 }

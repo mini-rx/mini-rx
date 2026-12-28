@@ -1,6 +1,6 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { Todo } from '../../models/todo';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, NgForm } from '@angular/forms';
 
 @Component({
     imports: [FormsModule],
@@ -10,26 +10,22 @@ import { FormsModule } from '@angular/forms';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TodoDetailComponent {
-    @Input()
-    todo!: Todo;
+    readonly todo = input.required<Todo>();
 
-    @Output()
-    create = new EventEmitter<Todo>();
+    readonly create = output<Todo>();
 
-    @Output()
-    update = new EventEmitter<Todo>();
+    readonly update = output<Todo>();
 
-    @Output()
-    delete = new EventEmitter<Todo>();
+    readonly delete = output<Todo>();
 
-    @Output()
-    closed = new EventEmitter<void>();
+    readonly closed = output<void>();
 
-    submit() {
-        if (this.todo.id) {
-            this.update.emit(this.todo);
+    submit(form: NgForm) {
+        const todo: Todo = { ...this.todo(), ...form.value };
+        if (todo.id) {
+            this.update.emit(todo);
         } else {
-            this.create.emit(this.todo);
+            this.create.emit(todo);
         }
     }
 }

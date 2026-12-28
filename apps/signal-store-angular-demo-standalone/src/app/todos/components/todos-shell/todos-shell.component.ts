@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, Signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, Signal } from '@angular/core';
 import { Todo } from '../../../todos-shared/models/todo';
 import { TodoFilter } from '../../../todos-shared/models/todo-filter';
 import { TodosFacade } from '../../state/todos-facade.service';
@@ -17,8 +17,6 @@ export class TodosShellComponent {
 
     todosDone: Signal<Todo[]> = this.todosFacade.todosDone;
     todosNotDone: Signal<Todo[]> = this.todosFacade.todosNotDone;
-    selectedTodo: Signal<Todo | undefined> = computed(
-        () => structuredClone(this.todosFacade.selectedTodo()) // Prevent [(ngModel)] from mutating the state
-    );
+    readonly selectedTodo = this.todosFacade.selectedTodo;
     filter: Signal<TodoFilter> = this.todosFacade.filter;
 }

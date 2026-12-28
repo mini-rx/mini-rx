@@ -1,17 +1,7 @@
-import {
-    ChangeDetectionStrategy,
-    Component,
-    EventEmitter,
-    Input,
-    OnInit,
-    Output,
-    DestroyRef,
-    inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { TodoFilter } from '../../models/todo-filter';
 import { debounceTime } from 'rxjs/operators';
-
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 @Component({
@@ -21,45 +11,27 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ReactiveFormsModule],
 })
-export class TodoFilterComponent implements OnInit {
-    private destroyRef = inject(DestroyRef);
+export class TodoFilterComponent {
+    readonly filter = input.required<TodoFilter>();
+    readonly filterUpdate = output<TodoFilter>();
 
-    @Input()
-    set filter(filter: TodoFilter) {
-        this.formGroup.setValue(filter, { emitEvent: false });
-    }
-
-    @Output()
-    filterUpdate = new EventEmitter<TodoFilter>();
-
-    formGroup: FormGroup = new FormGroup({
-        search: new FormControl(),
+    readonly formGroup = new FormGroup({
+        search: new FormControl('', { nonNullable: true }),
         category: new FormGroup({
-            isBusiness: new FormControl(),
-            isPrivate: new FormControl(),
+            isBusiness: new FormControl(false, { nonNullable: true }),
+            isPrivate: new FormControl(false, { nonNullable: true }),
         }),
     });
 
-    ngOnInit(): void {
-        // Debounce just the text input
-        this.formGroup
-            .get('search')!
-            .valueChanges.pipe(takeUntilDestroyed(this.destroyRef), debounceTime(350))
-            .subscribe((value) => {
-                this.filterUpdate.emit({
-                    ...this.formGroup.value,
-                    search: value,
-                });
-            });
+    constructor() {
+        effect(() => this.formGroup.setValue(this.filter(), { emitEvent: false }));
 
-        this.formGroup
-            .get('category')!
-            .valueChanges.pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe((value) => {
-                this.filterUpdate.emit({
-                    ...this.formGroup.value,
-                    category: value,
-                });
-            });
+        const { search, category } = this.formGroup.controls;
+        search.valueChanges.pipe(debounceTime(350), takeUntilDestroyed()).subscribe(() => {
+            this.filterUpdate.emit(this.formGroup.getRawValue());
+        });
+        category.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+            this.filterUpdate.emit(this.formGroup.getRawValue());
+        });
     }
 }

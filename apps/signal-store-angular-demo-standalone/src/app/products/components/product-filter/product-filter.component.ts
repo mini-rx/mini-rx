@@ -1,13 +1,4 @@
-import {
-    ChangeDetectionStrategy,
-    Component,
-    DestroyRef,
-    EventEmitter,
-    inject,
-    Input,
-    OnInit,
-    Output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, output } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { debounceTime } from 'rxjs/operators';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -19,27 +10,20 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [ReactiveFormsModule],
 })
-export class ProductFilterComponent implements OnInit {
-    private destroyRef = inject(DestroyRef);
+export class ProductFilterComponent {
+    readonly search = input.required<string>();
+    readonly searchChanged = output<string>();
 
-    @Input()
-    set search(search: string) {
-        this.formGroup.setValue({ search }, { emitEvent: false });
-    }
-
-    @Output()
-    searchChanged = new EventEmitter<string>();
-
-    private searchInput: FormControl = new FormControl();
-    formGroup: FormGroup = new FormGroup({
-        search: this.searchInput,
+    readonly formGroup = new FormGroup({
+        search: new FormControl('', { nonNullable: true }),
     });
 
-    ngOnInit(): void {
-        this.searchInput.valueChanges
-            .pipe(debounceTime(350), takeUntilDestroyed(this.destroyRef))
-            .subscribe((value) => {
-                this.searchChanged.emit(value);
-            });
+    constructor() {
+        const { search } = this.formGroup.controls;
+        effect(() => search.setValue(this.search(), { emitEvent: false }));
+
+        search.valueChanges.pipe(debounceTime(350), takeUntilDestroyed()).subscribe((value) => {
+            this.searchChanged.emit(value);
+        });
     }
 }

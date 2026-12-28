@@ -1,19 +1,19 @@
 <div class="card h-100">
     <div class="card-header">
-        <span>{{ detailTitle }}</span>
+        <span>{{ detailTitle() }}</span>
         <button (click)="closed.emit()" type="button" class="close" aria-label="Close">
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
     <div class="card-body">
         <form #form="ngForm">
-            <fieldset [disabled]="!permissions.canUpdateProducts">
+            <fieldset [disabled]="!permissions().canUpdateProducts">
                 <div class="form-group">
                     <label for="productName">Name</label>
                     <input
                         class="form-control"
                         type="text"
-                        [ngModel]="product.productName"
+                        [ngModel]="product().productName"
                         required
                         id="productName"
                         name="productName"
@@ -25,7 +25,7 @@
                     <input
                         class="form-control"
                         type="text"
-                        [ngModel]="product.productCode"
+                        [ngModel]="product().productCode"
                         required
                         id="productCode"
                         name="productCode"
@@ -39,7 +39,7 @@
                         id="starRating"
                         type="text"
                         placeholder="Rating"
-                        [ngModel]="product.starRating"
+                        [ngModel]="product().starRating"
                         id="starRating"
                         name="starRating"
                     />
@@ -49,7 +49,7 @@
                     <input
                         class="form-control"
                         type="text"
-                        [ngModel]="product.price"
+                        [ngModel]="product().price"
                         required
                         id="price"
                         name="price"
@@ -63,13 +63,13 @@
                         class="form-control"
                         placeholder="Description"
                         rows="3"
-                        [ngModel]="product.description"
+                        [ngModel]="product().description"
                         id="description"
                         name="description"
                     ></textarea>
                 </div>
             </fieldset>
-            @if (permissions.canUpdateProducts) {
+            @if (permissions().canUpdateProducts) {
             <button
                 class="btn btn-primary mr-2"
                 (click)="submit(form)"
@@ -77,8 +77,8 @@
             >
                 Save
             </button>
-            @if (product.id) {
-            <button class="btn btn-primary btn-danger" (click)="delete.emit(product)">
+            @if (product().id) {
+            <button class="btn btn-primary btn-danger" (click)="delete.emit(product())">
                 Delete
             </button>
             } }

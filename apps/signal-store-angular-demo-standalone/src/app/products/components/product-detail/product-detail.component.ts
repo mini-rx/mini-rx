@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { Product } from '../../models/product';
 import { FormsModule, NgForm } from '@angular/forms';
 import { Permissions } from '../../../user/state/user-facade.service';
@@ -11,30 +11,23 @@ import { Permissions } from '../../../user/state/user-facade.service';
     imports: [FormsModule],
 })
 export class ProductDetailComponent {
-    @Input()
-    product!: Product;
+    readonly product = input.required<Product>();
 
-    @Input()
-    detailTitle!: string;
+    readonly detailTitle = input.required<string>();
 
-    @Input()
-    permissions!: Permissions;
+    readonly permissions = input.required<Permissions>();
 
-    @Output()
-    create = new EventEmitter<Product>();
+    readonly create = output<Product>();
 
-    @Output()
-    update = new EventEmitter<Product>();
+    readonly update = output<Product>();
 
-    @Output()
-    delete = new EventEmitter<Product>();
+    readonly delete = output<Product>();
 
-    @Output()
-    closed = new EventEmitter<void>();
+    readonly closed = output<void>();
 
     submit(form: NgForm) {
         const newProduct: Product = {
-            ...this.product,
+            ...this.product(),
             ...form.value,
         };
 
