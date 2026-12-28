@@ -29,6 +29,7 @@ import {
     ModuleWithProviders,
     NgModule,
     Optional,
+    Self,
     Type,
 } from '@angular/core';
 import { Observable } from 'rxjs';
@@ -45,12 +46,14 @@ const OBJECTS_WITH_EFFECTS = new InjectionToken('@mini-rx/objectsWithEffects');
 export class EffectsModule {
     constructor(
         private store: Store,
-        @Inject(OBJECTS_WITH_EFFECTS) objectsWithEffects: any[],
+        // Not available if an empty array was registered
+        // `Self` prevents registering the effects of the parent module again
+        @Optional() @Self() @Inject(OBJECTS_WITH_EFFECTS) objectsWithEffects: any[] | null,
         // Make sure effects can select state from store, also if EffectsModule is registered before Store.forFeature
         @Optional() storeRootModule: StoreRootModule,
         @Optional() storeFeatureModule: StoreFeatureModule
     ) {
-        const effects = fromObjectsWithEffectsToEffects(objectsWithEffects);
+        const effects = fromObjectsWithEffectsToEffects(objectsWithEffects ?? []);
         effects.forEach((effect: Observable<Action>) => {
             this.store.effect(effect);
         });
