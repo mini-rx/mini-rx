@@ -106,4 +106,62 @@ describe('createUndoMetaReducer', () => {
         state = reducer(state, undo(append4Action));
         expect(state).toEqual({ counter: '923' });
     });
+
+    describe('failing actions', () => {
+        const reducerWithErrors: Reducer<{ counter: string }> = (
+            state = { counter: '1' },
+            action: ActionWithPayload
+        ) => {
+            if (action.type === 'fail') {
+                throw new Error('Reducer error');
+            }
+            if (action.type === 'failWithout2' && !state.counter.includes('2')) {
+                throw new Error('2 is missing');
+            }
+            return appendReducer(state, action);
+        };
+
+        it('should ignore a failed action when undoing another action', () => {
+            const reducer = createUndoMetaReducer(100)(reducerWithErrors);
+            let state = reducer(undefined, { type: 'init' });
+
+            expect(() => reducer(state, { type: 'fail' })).toThrow('Reducer error');
+
+            state = reducer(state, createAppendAction('2'));
+            const append3Action = createAppendAction('3');
+            state = reducer(state, append3Action);
+
+            state = reducer(state, undo(append3Action));
+            expect(state).toEqual({ counter: '12' });
+        });
+
+        it('should not lose state updates after a failed action if the buffer-size is exceeded', () => {
+            const reducer = createUndoMetaReducer(2)(reducerWithErrors);
+            let state = reducer(undefined, { type: 'init' });
+
+            expect(() => reducer(state, { type: 'fail' })).toThrow('Reducer error');
+
+            ['2', '3', '4', '5'].forEach((v) => {
+                state = reducer(state, createAppendAction(v));
+            });
+            expect(state).toEqual({ counter: '12345' });
+        });
+
+        it('should keep the action if undo fails', () => {
+            const reducer = createUndoMetaReducer(100)(reducerWithErrors);
+            let state = reducer(undefined, { type: 'init' });
+
+            const append2Action = createAppendAction('2');
+            state = reducer(state, append2Action);
+            state = reducer(state, { type: 'failWithout2' }); // Depends on append2Action
+            const append3Action = createAppendAction('3');
+            state = reducer(state, append3Action);
+
+            expect(() => reducer(state, undo(append2Action))).toThrow('2 is missing');
+
+            // The failed undo has no effect on the next undo
+            state = reducer(state, undo(append3Action));
+            expect(state).toEqual({ counter: '12' });
+        });
+    });
 });

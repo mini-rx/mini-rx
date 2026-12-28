@@ -26,18 +26,23 @@ export function createUndoMetaReducer(bufferSize: number): MetaReducer<any> {
                 // then call all the actions again on their reducers,
                 // except the one we want to rollback
                 let newState: any = initialState;
-                executedActions = executedActions.filter((eAct) => eAct.action !== action.payload);
+                const remainingActions = executedActions.filter(
+                    (eAct) => eAct.action !== action.payload
+                );
                 // update the state for every action until we get the
                 // exact same state as before, but without the action we want to rollback
-                executedActions.forEach((executedAction) => {
+                remainingActions.forEach((executedAction) => {
                     newState = executedAction.reducer(newState, executedAction.action);
                 });
+                // Update the executed actions only if all actions could be replayed without errors
+                executedActions = remainingActions;
                 return newState;
-            } else {
-                // push every action that isn't UNDO_ACTION
-                executedActions.push({ action, reducer: rootReducer });
             }
+
             const updatedState = rootReducer(state, action);
+            // push every action that isn't UNDO_ACTION
+            // (after calling the rootReducer: an action which throws an error did not update the state and must not be replayed)
+            executedActions.push({ action, reducer: rootReducer });
             if (executedActions.length === bufferSize + 1) {
                 const firstAction = executedActions[0];
                 // calculate the state x (bufferSize) actions ago
