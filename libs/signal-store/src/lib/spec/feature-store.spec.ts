@@ -630,4 +630,67 @@ describe('FeatureStore', () => {
             expect(service.effectRunCount).toBe(1); // increment should not trigger effect!
         });
     });
+
+    describe('Update state inside `effect`', () => {
+        // Prevents an endless loop if the `effect` triggers itself
+        const maxRunCount = 10;
+
+        it('should not make the `effect` depend on the state when using `setState`', () => {
+            const source = signal(1);
+            let effectRunCount = 0;
+
+            TestBed.runInInjectionContext(() => {
+                const fs = createFeatureStore<CounterState>('setStateInEffect', { counter: 0 });
+
+                effect(
+                    () => {
+                        source();
+                        effectRunCount++;
+                        if (effectRunCount < maxRunCount) {
+                            fs.setState((state) => ({ counter: state.counter + 1 }));
+                        }
+                    },
+                    { allowSignalWrites: true }
+                );
+
+                TestBed.flushEffects();
+                expect(effectRunCount).toBe(1);
+                expect(fs.state.counter).toBe(1);
+
+                fs.setState({ counter: 5 });
+                TestBed.flushEffects();
+                expect(effectRunCount).toBe(1); // State changes should not trigger the effect
+
+                source.set(2);
+                TestBed.flushEffects();
+                expect(effectRunCount).toBe(2); // The effect still reacts to its own dependencies
+                expect(fs.state.counter).toBe(6);
+            });
+        });
+
+        it('should not make the `effect` depend on the state when using `Store.dispatch`', () => {
+            setupStore({ reducers: { counter: counterReducer } });
+
+            let effectRunCount = 0;
+
+            TestBed.runInInjectionContext(() => {
+                effect(
+                    () => {
+                        effectRunCount++;
+                        if (effectRunCount < maxRunCount) {
+                            store.dispatch({ type: 'counter' });
+                        }
+                    },
+                    { allowSignalWrites: true }
+                );
+            });
+
+            TestBed.flushEffects();
+            expect(effectRunCount).toBe(1);
+
+            store.dispatch({ type: 'counter' });
+            TestBed.flushEffects();
+            expect(effectRunCount).toBe(1); // State changes should not trigger the effect
+        });
+    });
 });

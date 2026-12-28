@@ -1,4 +1,4 @@
-import { computed, Signal, WritableSignal } from '@angular/core';
+import { computed, Signal, untracked, WritableSignal } from '@angular/core';
 import { isSignalSelector, SignalSelector } from './signal-selector';
 import { isKey } from '@mini-rx/common';
 
@@ -41,8 +41,9 @@ export function createSelectableWritableSignal<StateType extends object>(
 ) {
     return {
         select: createSelectFn(state),
+        // Untracked: updating state (which reads the current state) inside an Angular `effect` must not make the `effect` depend on the state
         get: (): StateType => {
-            return state();
+            return untracked(state);
         },
         set: (v: StateType): void => {
             state.set(v);
