@@ -7,13 +7,13 @@
     "tags": ["scope:signal-store-angular-demo-standalone"],
     "targets": {
         "build": {
-            "executor": "@angular-devkit/build-angular:browser",
+            "executor": "@angular/build:application",
             "outputs": ["{options.outputPath}"],
             "defaultConfiguration": "production",
             "options": {
                 "outputPath": "dist/apps/signal-store-angular-demo-standalone",
                 "index": "apps/signal-store-angular-demo-standalone/src/index.html",
-                "main": "apps/signal-store-angular-demo-standalone/src/main.ts",
+                "browser": "apps/signal-store-angular-demo-standalone/src/main.ts",
                 "polyfills": ["zone.js"],
                 "tsConfig": "apps/signal-store-angular-demo-standalone/tsconfig.app.json",
                 "assets": [
@@ -22,7 +22,7 @@
                 ],
                 "styles": [
                     "apps/signal-store-angular-demo-standalone/src/styles.scss",
-                    "node_modules/bootstrap/scss/bootstrap.scss",
+                    "node_modules/bootstrap/dist/css/bootstrap.css",
                     "node_modules/ngx-toastr/toastr.css"
                 ],
                 "scripts": []
@@ -44,9 +44,7 @@
                     "outputHashing": "all"
                 },
                 "development": {
-                    "buildOptimizer": false,
                     "optimization": false,
-                    "vendorChunk": true,
                     "extractLicenses": false,
                     "sourceMap": true,
                     "namedChunks": true
@@ -54,7 +52,7 @@
             }
         },
         "serve": {
-            "executor": "@angular-devkit/build-angular:dev-server",
+            "executor": "@angular/build:dev-server",
             "defaultConfiguration": "development",
             "continuous": true,
             "configurations": {
@@ -70,7 +68,7 @@
             }
         },
         "extract-i18n": {
-            "executor": "@angular-devkit/build-angular:extract-i18n",
+            "executor": "@angular/build:extract-i18n",
             "options": {
                 "buildTarget": "signal-store-angular-demo-standalone:build"
             }
@@ -93,7 +91,8 @@
             },
             "dependsOn": ["build"],
             "options": {
-                "buildTarget": "signal-store-angular-demo-standalone:build"
+                "buildTarget": "signal-store-angular-demo-standalone:build",
+                "staticFilePath": "dist/apps/signal-store-angular-demo-standalone/browser"
             }
         }
     }
