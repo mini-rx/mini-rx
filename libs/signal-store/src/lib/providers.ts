@@ -110,7 +110,15 @@ function effectsProviderFactory(): void {
 
 export function provideEffects(classesWithEffects: Type<any>[]): EnvironmentProviders;
 export function provideEffects(...classesWithEffects: Type<any>[]): EnvironmentProviders;
-export function provideEffects(...classesWithEffects: any[]): EnvironmentProviders {
+export function provideEffects(
+    ...classesWithEffectsOrArray: (Type<any> | Type<any>[])[]
+): EnvironmentProviders {
+    const classesWithEffects: Type<any>[] = classesWithEffectsOrArray.flat();
+
+    if (!classesWithEffects.length) {
+        return makeEnvironmentProviders([]);
+    }
+
     return makeEnvironmentProviders([
         ...fromClassesWithEffectsToClassProviders(OBJECTS_WITH_EFFECTS, classesWithEffects),
         { provide: EFFECTS_PROVIDER, useFactory: effectsProviderFactory },
