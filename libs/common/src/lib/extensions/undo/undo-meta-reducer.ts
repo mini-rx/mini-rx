@@ -4,9 +4,16 @@ import { UNDO_ACTION } from './undo';
 export function createUndoMetaReducer(bufferSize: number): MetaReducer<any> {
     let executedActions: Array<Action> = [];
     let initialState: any;
+    let hasInitialState = false;
 
     return (rootReducer: Reducer<any>): Reducer<any> => {
         return (state: any, action: any) => {
+            if (!hasInitialState) {
+                // The state before the first action is the starting point for replaying actions
+                // (e.g. the `initialState` from the store config)
+                initialState = state;
+                hasInitialState = true;
+            }
             if (action.type === UNDO_ACTION) {
                 // if the action is UNDO_ACTION,
                 // then call all the actions again on the rootReducer,

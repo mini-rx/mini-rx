@@ -77,4 +77,33 @@ describe('createUndoMetaReducer', () => {
         state = reducer(state, undo(append2Action));
         expect(state).toEqual({ counter: '12345' });
     });
+
+    it('should use the state of the first action as starting point for undo', () => {
+        const reducer = createUndoMetaReducer(100)(appendReducer);
+
+        // The state exists already before the first action (e.g. `initialState` from the store config)
+        let state = reducer({ counter: '9' }, { type: 'init' });
+
+        state = reducer(state, createAppendAction('2'));
+        const append3Action = createAppendAction('3');
+        state = reducer(state, append3Action);
+        expect(state).toEqual({ counter: '923' });
+
+        state = reducer(state, undo(append3Action));
+        expect(state).toEqual({ counter: '92' });
+    });
+
+    it('should respect the starting point also if the buffer-size is exceeded', () => {
+        const reducer = createUndoMetaReducer(2)(appendReducer);
+
+        let state = reducer({ counter: '9' }, { type: 'init' });
+        state = reducer(state, createAppendAction('2'));
+        state = reducer(state, createAppendAction('3'));
+        const append4Action = createAppendAction('4');
+        state = reducer(state, append4Action);
+        expect(state).toEqual({ counter: '9234' });
+
+        state = reducer(state, undo(append4Action));
+        expect(state).toEqual({ counter: '923' });
+    });
 });

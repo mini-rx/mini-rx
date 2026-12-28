@@ -1,6 +1,7 @@
 import { Action } from './models';
 import { createStore } from './create-store';
 import { UndoExtension } from './extensions/undo/undo-extension';
+import { undo } from './extensions/undo/undo';
 
 interface CounterState {
     counter: number;
@@ -25,17 +26,17 @@ function counterReducer(state: CounterState = counterInitialState, action: Actio
 describe('createStore', () => {
     let store: ReturnType<typeof createStore>;
 
+    function createState<T extends object>(initialState: T) {
+        let state: T = initialState;
+
+        return {
+            set: (v: T) => (state = v),
+            get: (): T => state,
+            select: (): T => state,
+        };
+    }
+
     it('should create a store', () => {
-        function createState<T extends object>(initialState: T) {
-            let state: T = initialState;
-
-            return {
-                set: (v: T) => (state = v),
-                get: (): T => state,
-                select: (): T => state,
-            };
-        }
-
         store = createStore(createState({}));
 
         expect(store.appState.get()).toEqual({});
@@ -81,5 +82,21 @@ describe('createStore', () => {
     it('should add an extension', () => {
         store.addExtension(new UndoExtension());
         expect(store.hasUndoExtension).toBe(true);
+    });
+
+    it('should keep the configured `initialState` after undo', () => {
+        const storeWithUndo = createStore(createState({}));
+        storeWithUndo.configureStore({
+            reducers: { counter: counterReducer },
+            initialState: { counter: { counter: 10 } },
+            extensions: [new UndoExtension()],
+        });
+
+        storeWithUndo.dispatch({ type: 'inc' });
+        const incAction = storeWithUndo.dispatch({ type: 'inc' });
+        expect(storeWithUndo.appState.get()).toEqual({ counter: { counter: 12 } });
+
+        storeWithUndo.dispatch(undo(incAction));
+        expect(storeWithUndo.appState.get()).toEqual({ counter: { counter: 11 } });
     });
 });
