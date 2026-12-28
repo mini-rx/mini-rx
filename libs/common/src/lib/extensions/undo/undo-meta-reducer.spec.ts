@@ -107,6 +107,20 @@ describe('createUndoMetaReducer', () => {
         expect(state).toEqual({ counter: '923' });
     });
 
+    it('should return the current state if the action can not be undone (anymore)', () => {
+        const reducerSpy = jest.fn(appendReducer);
+        const reducer = createUndoMetaReducer(1)(reducerSpy);
+
+        const append2Action = createAppendAction('2');
+        let state = reducer(undefined, append2Action);
+        state = reducer(state, createAppendAction('3'));
+        reducerSpy.mockClear();
+
+        expect(reducer(state, undo(append2Action))).toBe(state); // Not in the buffer anymore
+        expect(reducer(state, undo({ type: 'unknown' }))).toBe(state);
+        expect(reducerSpy).not.toHaveBeenCalled();
+    });
+
     describe('failing actions', () => {
         const reducerWithErrors: Reducer<{ counter: string }> = (
             state = { counter: '1' },

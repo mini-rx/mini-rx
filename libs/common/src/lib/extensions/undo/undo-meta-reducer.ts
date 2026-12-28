@@ -29,6 +29,10 @@ export function createUndoMetaReducer(bufferSize: number): MetaReducer<any> {
                 const remainingActions = executedActions.filter(
                     (eAct) => eAct.action !== action.payload
                 );
+                if (remainingActions.length === executedActions.length) {
+                    // The action is unknown or not in the buffer anymore: there is nothing to undo
+                    return state;
+                }
                 // update the state for every action until we get the
                 // exact same state as before, but without the action we want to rollback
                 remainingActions.forEach((executedAction) => {
