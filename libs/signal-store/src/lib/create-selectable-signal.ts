@@ -9,7 +9,7 @@ function createSelectFn<StateType extends object>(state: Signal<StateType>) {
     function select<R>(mapFn: StateSelector<StateType, R>): Signal<R>;
     function select<KeyType extends keyof StateType>(key: KeyType): Signal<StateType[KeyType]>;
     function select(mapFnOrKey?: any): Signal<any> {
-        if (!mapFnOrKey) {
+        if (mapFnOrKey === undefined) {
             return state;
         }
 

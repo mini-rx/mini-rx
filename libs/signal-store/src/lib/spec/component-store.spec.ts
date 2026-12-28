@@ -107,6 +107,12 @@ describe('ComponentStore', () => {
         expect(selectedState()).toBe(1);
     });
 
+    it('should select state with falsy keys', () => {
+        const cs = setup({ 0: 'zero', '': 'empty' });
+        expect(cs.select(0)()).toBe('zero');
+        expect(cs.select('')()).toBe('empty');
+    });
+
     it('should select `undefined` with key if the key does not exist (yet)', () => {
         const cs = setup<CounterState & { name?: string }>(counterInitialState);
         const selectedState = cs.select('name');

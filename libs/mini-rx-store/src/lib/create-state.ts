@@ -17,7 +17,7 @@ function createSelectFn<StateType extends object>(
     function select<R>(mapFn: (state: StateType) => R): Observable<R>;
     function select<KeyType extends keyof StateType>(key: KeyType): Observable<StateType[KeyType]>;
     function select(mapFnOrKey?: any): Observable<any> {
-        if (!mapFnOrKey) {
+        if (mapFnOrKey === undefined) {
             return state$;
         }
         return state$.pipe(
