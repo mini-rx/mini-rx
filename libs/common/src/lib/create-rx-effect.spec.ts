@@ -40,4 +40,8 @@ describe('hasEffectMetaData', () => {
     it('should NOT detect meta data', () => {
         expect(hasEffectMetaData(of({ type: 'someAction' }))).toBe(false);
     });
+
+    it.each([undefined, null, 0, '', false, {}])('should NOT detect meta data for %p', (value) => {
+        expect(hasEffectMetaData(value)).toBe(false);
+    });
 });
