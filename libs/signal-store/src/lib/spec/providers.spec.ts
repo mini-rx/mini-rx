@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Injectable, inject as inject_1 } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { catchError, map, mergeMap, of } from 'rxjs';
 import { Action, Actions, createRxEffect, ofType, Reducer, StoreExtension } from '@mini-rx/common';
 import { FeatureStore } from '../feature-store';
@@ -59,7 +59,7 @@ function featureMetaReducer(reducer: Reducer<any>): Reducer<any> {
 }
 @Injectable()
 class TodoEffects {
-    private actions$ = inject_1(Actions);
+    private actions$ = inject(Actions);
 
     loadTodos$ = createRxEffect(
         this.actions$.pipe(
@@ -82,7 +82,7 @@ class TodoEffects {
 }
 @Injectable()
 class TodoEffectsNOK {
-    private actions$ = inject_1(Actions);
+    private actions$ = inject(Actions);
 
     // Effect is not registered because it is not using createEffect!
     loadTodos$ = this.actions$.pipe(

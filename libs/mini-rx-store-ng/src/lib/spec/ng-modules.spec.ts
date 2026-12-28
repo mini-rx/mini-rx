@@ -12,7 +12,7 @@ import {
     Store,
     StoreExtension,
 } from 'mini-rx-store';
-import { Injectable, NgModule, inject as inject_1 } from '@angular/core';
+import { Injectable, NgModule, inject } from '@angular/core';
 import { catchError, map, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { EffectsModule } from '../effects.module';
@@ -85,7 +85,7 @@ function featureMetaReducer(reducer: Reducer<any>): Reducer<any> {
 class Counter5Module {}
 @Injectable()
 export class TodoEffects {
-    private actions$ = inject_1(Actions);
+    private actions$ = inject(Actions);
 
     loadTodos$ = createEffect(
         this.actions$.pipe(
@@ -108,7 +108,7 @@ export class TodoEffects {
 }
 @Injectable()
 export class TodoEffectsNOK {
-    private actions$ = inject_1(Actions);
+    private actions$ = inject(Actions);
 
     // Effect is not registered because it is not using createEffect!
     loadTodos$ = this.actions$.pipe(
