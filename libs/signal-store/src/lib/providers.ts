@@ -15,7 +15,7 @@ import {
     Reducer,
     StoreConfig,
 } from '@mini-rx/common';
-import { rxEffect, storeCore } from './store-core';
+import { actions$, rxEffect, storeCore } from './store-core';
 import { Store } from './store';
 import { globalCsConfig } from './component-store';
 import {
@@ -54,7 +54,7 @@ export function provideStore<T>(config: StoreConfig<T>): EnvironmentProviders {
         },
         {
             provide: Actions,
-            useValue: storeCore.actions$,
+            useValue: actions$,
         },
         { provide: STORE_PROVIDER, useFactory: rootStoreProviderFactory },
         {

@@ -1,4 +1,4 @@
-import { inject, Injector, isSignal, Signal } from '@angular/core';
+import { inject, Injector, isSignal, Signal, untracked } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 import { isObservable, Observable, Subject } from 'rxjs';
 import { defaultEffectsErrorHandler } from '@mini-rx/common';
@@ -27,6 +27,8 @@ export function createRxEffectFn() {
               ) => void
     >(effectFn: (origin$: OriginType) => Observable<unknown>): ReturnType {
         const subject = new Subject<ObservableType>();
+        // Untracked: when the effect is triggered inside an Angular `effect`, then the `effect` must not depend on Signals which are read by the RxJS effect
+        const next = (v: ObservableType) => untracked(() => subject.next(v));
         const effect$ = effectFn(subject as OriginType);
         subSink.sink = effect$.pipe(defaultEffectsErrorHandler).subscribe();
 
@@ -39,9 +41,9 @@ export function createRxEffectFn() {
                 const observable$: Observable<ObservableType> = isSignal(observableOrValue)
                     ? toObservable(observableOrValue, { injector })
                     : observableOrValue;
-                subSink.sink = observable$.subscribe((v) => subject.next(v));
+                subSink.sink = observable$.subscribe(next);
             } else {
-                subject.next(observableOrValue as ObservableType);
+                next(observableOrValue as ObservableType);
             }
         }) as unknown as ReturnType;
     }

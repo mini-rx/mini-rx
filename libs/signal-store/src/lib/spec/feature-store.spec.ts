@@ -14,6 +14,7 @@ import {
     Action,
     Actions,
     FeatureConfig,
+    ofType,
     Reducer,
     StoreConfig,
     tapResponse,
@@ -706,6 +707,105 @@ describe('FeatureStore', () => {
             store.dispatch({ type: 'counter' });
             TestBed.flushEffects();
             expect(effectRunCount).toBe(1); // State changes should not trigger the effect
+        });
+
+        describe('RxJS effects', () => {
+            const someSignal = signal(1);
+            const handlerSpy = jest.fn();
+            let effectRunCount = 0;
+
+            function runInEffect(fn: () => void): void {
+                TestBed.runInInjectionContext(() =>
+                    effect(
+                        () => {
+                            effectRunCount++;
+                            fn();
+                        },
+                        { allowSignalWrites: true }
+                    )
+                );
+            }
+
+            function expectEffectDoesNotDependOnSomeSignal(): void {
+                TestBed.flushEffects();
+                expect(handlerSpy).toHaveBeenCalledTimes(1); // The RxJS effect did read the Signal
+
+                someSignal.update((v) => v + 1);
+                TestBed.flushEffects();
+                expect(effectRunCount).toBe(1);
+            }
+
+            beforeEach(() => {
+                handlerSpy.mockClear();
+                effectRunCount = 0;
+            });
+
+            it('should not make the `effect` depend on Signals which are read after `Store.dispatch`', () => {
+                setupStore();
+                const subscription = actions
+                    .pipe(ofType('load'))
+                    .subscribe(() => handlerSpy(someSignal()));
+
+                runInEffect(() => store.dispatch({ type: 'load' }));
+
+                expectEffectDoesNotDependOnSomeSignal();
+                subscription.unsubscribe();
+            });
+
+            it('should not make the `effect` depend on Signals which are read after `setState`', () => {
+                setupStore();
+                const fs = TestBed.runInInjectionContext(() =>
+                    createFeatureStore<CounterState>('setStateWithRxEffect', { counter: 1 })
+                );
+                const subscription = actions
+                    .pipe(ofType('@mini-rx/setStateWithRxEffect/set-state'))
+                    .subscribe(() => handlerSpy(someSignal()));
+
+                runInEffect(() => fs.setState({ counter: 2 }));
+
+                expectEffectDoesNotDependOnSomeSignal();
+                subscription.unsubscribe();
+            });
+
+            it('should not make the `effect` depend on Signals which are read by `rxEffect`', () => {
+                const fs = TestBed.runInInjectionContext(() =>
+                    createFeatureStore<CounterState>('rxEffectInEffect', { counter: 1 })
+                );
+                const load = fs.rxEffect<number>(tap(() => handlerSpy(someSignal())));
+
+                runInEffect(() => load(1));
+
+                expectEffectDoesNotDependOnSomeSignal();
+            });
+
+            it('should not make the `effect` depend on Signals which are read by `rxEffect` with an Observable', () => {
+                const fs = TestBed.runInInjectionContext(() =>
+                    createFeatureStore<CounterState>('rxEffectInEffect2', { counter: 1 })
+                );
+                const load = fs.rxEffect<number>(tap(() => handlerSpy(someSignal())));
+
+                runInEffect(() => load(of(1)));
+
+                expectEffectDoesNotDependOnSomeSignal();
+            });
+        });
+
+        it('should still make the `effect` depend on Signals which are read in the `setState` callback', () => {
+            const source = signal(1);
+
+            TestBed.runInInjectionContext(() => {
+                const fs = createFeatureStore<CounterState>('signalInCallback', { counter: 0 });
+                effect(() => fs.setState(() => ({ counter: source() })), {
+                    allowSignalWrites: true,
+                });
+
+                TestBed.flushEffects();
+                expect(fs.state.counter).toBe(1);
+
+                source.set(2);
+                TestBed.flushEffects();
+                expect(fs.state.counter).toBe(2);
+            });
         });
     });
 
