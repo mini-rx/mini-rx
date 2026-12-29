@@ -20,7 +20,7 @@
             "mini-rx-store": ["libs/mini-rx-store/src/index.ts"],
             "mini-rx-store-ng": ["libs/mini-rx-store-ng/src/index.ts"]
         },
-        "strict": false,
+        "strict": true,
         "noUncheckedSideEffectImports": false,
         "types": ["*"],
         "esModuleInterop": false,
