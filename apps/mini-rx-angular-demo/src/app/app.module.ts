@@ -1,8 +1,8 @@
-import { NgModule } from '@angular/core';
+import { importProvidersFrom, NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { AppComponent } from './app.component';
 import { DbService } from './api/db.service';
-import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
+import { provideHttpClient } from '@angular/common/http';
 import { HttpClientInMemoryWebApiModule } from 'angular-in-memory-web-api';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AppRoutingModule } from './app-routing.module';
@@ -27,7 +27,6 @@ import { PixelArtModule } from './modules/pixel-art/pixel-art.module';
     imports: [
         BrowserModule,
         BrowserAnimationsModule,
-        HttpClientInMemoryWebApiModule.forRoot(DbService, { delay: 500, put204: false }),
         AppRoutingModule,
         ToastrModule.forRoot(),
         TodosModule,
@@ -58,7 +57,11 @@ import { PixelArtModule } from './modules/pixel-art/pixel-art.module';
     ],
     providers: [
         { provide: LocationStrategy, useClass: HashLocationStrategy },
-        provideHttpClient(withXhr(), withInterceptorsFromDi()),
+        provideHttpClient(),
+        // Must come after `provideHttpClient`: otherwise the in-memory API is not used
+        importProvidersFrom(
+            HttpClientInMemoryWebApiModule.forRoot(DbService, { delay: 500, put204: false })
+        ),
     ],
 })
 export class AppModule {}

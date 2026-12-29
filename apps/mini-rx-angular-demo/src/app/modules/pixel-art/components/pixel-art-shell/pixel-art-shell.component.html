@@ -15,7 +15,7 @@
     </div>
 
     <div class="d-flex flex-wrap">
-        @for (item of numSequence(2500); track item) {
+        @for (item of numSequence(2500); track $index) {
         <app-pixel-art></app-pixel-art>
         }
     </div>
