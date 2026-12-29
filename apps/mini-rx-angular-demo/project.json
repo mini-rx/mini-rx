@@ -62,6 +62,7 @@
         },
         "serve": {
             "executor": "@angular-devkit/build-angular:dev-server",
+            "dependsOn": ["^build"],
             "defaultConfiguration": "development",
             "continuous": true,
             "configurations": {
