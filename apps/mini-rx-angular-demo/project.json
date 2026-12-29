@@ -93,25 +93,6 @@
                     "coverage": true
                 }
             }
-        },
-        "serveAppAndWatchLibs": {
-            "executor": "nx:run-commands",
-            "options": {
-                "commands": [
-                    {
-                        "command": "nx build common --watch"
-                    },
-                    {
-                        "command": "nx build mini-rx-store --watch"
-                    },
-                    {
-                        "command": "nx build mini-rx-store-ng --watch"
-                    },
-                    {
-                        "command": "nx serve"
-                    }
-                ]
-            }
         }
     }
 }

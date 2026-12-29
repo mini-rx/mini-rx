@@ -6,7 +6,6 @@
         "ng": "nx",
         "start:angular-demo": "nx serve mini-rx-angular-demo",
         "start:signal-store-angular-demo-standalone": "nx serve signal-store-angular-demo-standalone",
-        "dev": "nx serveAppAndWatchLibs",
         "build:mini-rx-angular-demo": "nx build mini-rx-angular-demo",
         "build:signal-store-angular-demo-standalone": "nx build signal-store-angular-demo-standalone",
         "build:mini-rx-store": "nx build mini-rx-store",

@@ -12,9 +12,16 @@ yarn install
 
 ## Run
 
-Start the demo app with a watcher on the app and library code.
+Start the MiniRx Signal Store demo. It uses the source code of the libraries: the demo reloads when you change app or library code.
+
 ```shell
-yarn dev
+yarn start:signal-store-angular-demo-standalone
+```
+
+Start the MiniRx Store demo (Angular). It uses the built libraries, which are built automatically if needed: restart the command after changing library code.
+
+```shell
+yarn start:angular-demo
 ```
 
 ## Test
@@ -25,6 +32,14 @@ yarn test:mini-rx-store:watch
 
 ```shell
 yarn test:mini-rx-store-ng:watch
+```
+
+```shell
+yarn test:signal-store:watch
+```
+
+```shell
+yarn test:common:watch
 ```
 
 ## Release
