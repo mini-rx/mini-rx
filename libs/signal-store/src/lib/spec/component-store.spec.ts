@@ -69,6 +69,7 @@ describe('ComponentStore', () => {
             template: `
                 <span>{{ selectedCounterState() }}</span>
             `,
+            standalone: false,
         })
         class MyComponent {
             counterSignal = signal(2);
@@ -214,6 +215,7 @@ describe('ComponentStore', () => {
     it('should dispatch an Action on destroy', () => {
         @Component({
             template: undefined,
+            standalone: false,
         })
         class MyComponent {
             cs = createComponentStore({});
@@ -246,6 +248,7 @@ describe('ComponentStore', () => {
 
         @Component({
             template: undefined,
+            standalone: false,
         })
         class MyComponent {
             private cs = createComponentStore(counterInitialState);
@@ -288,6 +291,7 @@ describe('ComponentStore', () => {
 
         @Component({
             template: ``,
+            standalone: false,
         })
         class MyComponent {
             private cs = createComponentStore(counterInitialState);
@@ -325,7 +329,7 @@ describe('ComponentStore', () => {
     it('should throw when using undo without extension', () => {
         const cs = setup({});
 
-        expect(() => cs.undo({ type: 'someType' })).toThrowError(
+        expect(() => cs.undo({ type: 'someType' })).toThrow(
             '@mini-rx: ComponentStore has no UndoExtension yet.'
         );
     });
@@ -375,7 +379,7 @@ describe('ComponentStore', () => {
                 super({ count: 1, name: '' });
 
                 effect(() => {
-                    this.state.count; // Imperative state read
+                    const count = this.state.count; // Imperative state read
                     this.effectRunCount++;
                 });
             }

@@ -178,7 +178,7 @@ describe('createReducerManager', () => {
             feature1: counterReducer,
         });
 
-        expect(() => manager.addFeatureReducer('feature1', (state) => state)).toThrowError(
+        expect(() => manager.addFeatureReducer('feature1', (state) => state)).toThrow(
             '@mini-rx: Feature "feature1" already exists.'
         );
     });

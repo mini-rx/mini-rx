@@ -4,7 +4,7 @@
         <div class="d-flex flex-grow-1 mb-2 justify-content-between mt-2">
             <button class="btn btn-primary btn-sm" (click)="todosFacade.initNewTodo()">New</button>
             <app-filter
-                (filterUpdate)="todosFacade.updateFilter($event)"
+                (filterChange)="todosFacade.updateFilter($event)"
                 [filter]="filter()"
             ></app-filter>
         </div>
@@ -50,7 +50,8 @@
                     ></app-todo-list>
                 </div>
             </div>
-            <div class="col" *ngIf="selectedTodo()">
+            @if (selectedTodo()) {
+            <div class="col">
                 <app-todo-detail
                     [todo]="selectedTodo()!"
                     (create)="todosFacade.create($event)"
@@ -59,6 +60,7 @@
                     (closed)="todosFacade.clearSelectedTodo()"
                 ></app-todo-detail>
             </div>
+            }
         </div>
     </div>
 </div>

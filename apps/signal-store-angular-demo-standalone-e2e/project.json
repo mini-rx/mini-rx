@@ -7,24 +7,9 @@
     "implicitDependencies": ["signal-store-angular-demo-standalone"],
     "targets": {
         "e2e": {
-            "executor": "@nx/cypress:cypress",
             "options": {
-                "cypressConfig": "apps/signal-store-angular-demo-standalone-e2e/cypress.config.ts",
-                "devServerTarget": "signal-store-angular-demo-standalone:serve:development",
-                "testingType": "e2e"
-            },
-            "configurations": {
-                "production": {
-                    "devServerTarget": "signal-store-angular-demo-standalone:serve:production"
-                },
-                "ci": {
-                    "devServerTarget": "signal-store-angular-demo-standalone:serve-static"
-                }
+                "config-file": "./cypress.config.ts"
             }
-        },
-        "lint": {
-            "executor": "@nx/eslint:lint",
-            "outputs": ["{options.outputFile}"]
         }
     }
 }

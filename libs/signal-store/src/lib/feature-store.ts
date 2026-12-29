@@ -61,9 +61,11 @@ export class FeatureStore<StateType extends object> implements ComponentStoreLik
     }
 
     undo(action: Action): void {
-        storeCore.hasUndoExtension
-            ? storeCore.dispatch(undo(action))
-            : miniRxError('UndoExtension is not initialized.');
+        if (storeCore.hasUndoExtension) {
+            storeCore.dispatch(undo(action));
+        } else {
+            miniRxError('UndoExtension is not initialized.');
+        }
     }
 
     setState = createUpdateFn(this.updateState);

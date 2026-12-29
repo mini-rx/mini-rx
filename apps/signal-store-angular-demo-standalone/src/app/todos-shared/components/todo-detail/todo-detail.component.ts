@@ -1,37 +1,44 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, linkedSignal, output } from '@angular/core';
 import { Todo } from '../../models/todo';
-import { FormsModule } from '@angular/forms';
-import { CommonModule } from '@angular/common';
+import { form, FormField, FormRoot, required } from '@angular/forms/signals';
 
 @Component({
-    imports: [FormsModule, CommonModule],
+    imports: [FormField, FormRoot],
     selector: 'app-todo-detail',
     templateUrl: './todo-detail.component.html',
-    styleUrls: ['./todo-detail.component.scss'],
-    standalone: true,
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class TodoDetailComponent {
-    @Input()
-    todo!: Todo;
+    readonly todo = input.required<Todo>();
 
-    @Output()
-    create = new EventEmitter<Todo>();
+    readonly create = output<Todo>();
 
-    @Output()
-    update = new EventEmitter<Todo>();
+    readonly update = output<Todo>();
 
-    @Output()
-    delete = new EventEmitter<Todo>();
+    readonly delete = output<Todo>();
 
-    @Output()
-    closed = new EventEmitter<void>();
+    readonly closed = output<void>();
 
-    submit() {
-        if (this.todo.id) {
-            this.update.emit(this.todo);
+    private readonly formModel = linkedSignal(() => {
+        const { title, isDone, isPrivate, isBusiness } = this.todo();
+        // Signal Forms do not create fields for `undefined` values
+        return {
+            title,
+            isDone,
+            isPrivate: isPrivate ?? false,
+            isBusiness: isBusiness ?? false,
+        };
+    });
+
+    readonly todoForm = form(this.formModel, (path) => required(path.title), {
+        submission: { action: async () => this.save() },
+    });
+
+    private save() {
+        const todo: Todo = { ...this.todo(), ...this.formModel() };
+        if (todo.id) {
+            this.update.emit(todo);
         } else {
-            this.create.emit(this.todo);
+            this.create.emit(todo);
         }
     }
 }

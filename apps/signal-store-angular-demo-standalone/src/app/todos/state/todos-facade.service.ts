@@ -1,8 +1,7 @@
 import { inject, Injectable, Signal } from '@angular/core';
 import { Todo } from '../../todos-shared/models/todo';
 import { TodoFilter } from '../../todos-shared/models/todo-filter';
-import { pipe } from 'rxjs';
-import { mergeMap } from 'rxjs/operators';
+import { pipe, mergeMap } from 'rxjs';
 import {
     Action,
     createFeatureStateSelector,

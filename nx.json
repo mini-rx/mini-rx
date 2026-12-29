@@ -14,7 +14,53 @@
             "unitTestRunner": "jest"
         },
         "@nx/angular:component": {
-            "style": "scss"
+            "style": "scss",
+            "type": "component"
+        },
+        "@schematics/angular:component": {
+            "type": "component"
+        },
+        "@nx/angular:directive": {
+            "type": "directive"
+        },
+        "@schematics/angular:directive": {
+            "type": "directive"
+        },
+        "@nx/angular:service": {
+            "type": "service"
+        },
+        "@schematics/angular:service": {
+            "type": "service"
+        },
+        "@nx/angular:guard": {
+            "typeSeparator": "."
+        },
+        "@schematics/angular:guard": {
+            "typeSeparator": "."
+        },
+        "@nx/angular:interceptor": {
+            "typeSeparator": "."
+        },
+        "@schematics/angular:interceptor": {
+            "typeSeparator": "."
+        },
+        "@nx/angular:module": {
+            "typeSeparator": "."
+        },
+        "@schematics/angular:module": {
+            "typeSeparator": "."
+        },
+        "@nx/angular:pipe": {
+            "typeSeparator": "."
+        },
+        "@schematics/angular:pipe": {
+            "typeSeparator": "."
+        },
+        "@nx/angular:resolver": {
+            "typeSeparator": "."
+        },
+        "@schematics/angular:resolver": {
+            "typeSeparator": "."
         }
     },
     "defaultProject": "mini-rx-angular-demo",
@@ -28,23 +74,6 @@
         "e2e": {
             "inputs": ["default", "^production"],
             "cache": true
-        },
-        "@nx/jest:jest": {
-            "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"],
-            "cache": true,
-            "options": {
-                "passWithNoTests": true
-            },
-            "configurations": {
-                "ci": {
-                    "ci": true,
-                    "codeCoverage": true
-                }
-            }
-        },
-        "@nx/eslint:lint": {
-            "inputs": ["default", "{workspaceRoot}/.eslintrc.json"],
-            "cache": true
         }
     },
     "namedInputs": {
@@ -52,7 +81,7 @@
         "sharedGlobals": ["{workspaceRoot}/babel.config.json"],
         "production": [
             "default",
-            "!{projectRoot}/.eslintrc.json",
+            "!{projectRoot}/eslint.config.mjs",
             "!{projectRoot}/**/?(*.)+(spec|test).[jt]s?(x)?(.snap)",
             "!{projectRoot}/tsconfig.spec.json",
             "!{projectRoot}/jest.config.[jt]s",
@@ -61,5 +90,50 @@
     },
     "nxCloudAccessToken": "MzM5NDg2OTMtY2M5YS00OTZkLTgwYTctYjUwZTA1MDNjMTlkfHJlYWQtd3JpdGU=",
     "useInferencePlugins": false,
-    "defaultBase": "main"
+    "defaultBase": "main",
+    "analytics": false,
+    "plugins": [
+        {
+            "plugin": "@nx/jest/plugin",
+            "options": {
+                "targetName": "test"
+            }
+        },
+        {
+            "plugin": "@nx/rollup/plugin",
+            "options": {
+                "buildTargetName": "build"
+            }
+        },
+        {
+            "plugin": "@nx/cypress/plugin",
+            "options": {
+                "targetName": "e2e",
+                "ciTargetName": "e2e-ci",
+                "componentTestingTargetName": "component-test",
+                "openTargetName": "open-cypress",
+                "installBinary": false
+            }
+        },
+        {
+            "plugin": "@nx/eslint/plugin",
+            "options": {
+                "cwd": "workspaceRoot",
+                "targetName": "lint"
+            },
+            "include": [
+                "apps/mini-rx-angular-demo/**/*",
+                "apps/mini-rx-angular-demo-e2e/**/*",
+                "apps/signal-store-angular-demo-standalone/**/*",
+                "apps/signal-store-angular-demo-standalone-e2e/**/*",
+                "libs/common/**/*",
+                "libs/mini-rx-store/**/*",
+                "libs/mini-rx-store-ng/**/*",
+                "libs/signal-store/**/*"
+            ]
+        }
+    ],
+    "affected": {
+        "legacy": true
+    }
 }

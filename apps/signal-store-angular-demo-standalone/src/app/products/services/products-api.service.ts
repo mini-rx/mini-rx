@@ -1,8 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
-import { Observable } from 'rxjs';
-import { catchError, map, tap } from 'rxjs/operators';
+import { Observable, catchError, map, tap } from 'rxjs';
 import { Product } from '../models/product';
 import { ToastrService } from 'ngx-toastr';
 import { altKeyPressed$ } from '../../core/utils';

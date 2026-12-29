@@ -7,13 +7,13 @@
     "tags": ["scope:signal-store-angular-demo-standalone"],
     "targets": {
         "build": {
-            "executor": "@angular-devkit/build-angular:browser",
+            "executor": "@angular/build:application",
             "outputs": ["{options.outputPath}"],
+            "defaultConfiguration": "production",
             "options": {
                 "outputPath": "dist/apps/signal-store-angular-demo-standalone",
                 "index": "apps/signal-store-angular-demo-standalone/src/index.html",
-                "main": "apps/signal-store-angular-demo-standalone/src/main.ts",
-                "polyfills": ["zone.js"],
+                "browser": "apps/signal-store-angular-demo-standalone/src/main.ts",
                 "tsConfig": "apps/signal-store-angular-demo-standalone/tsconfig.app.json",
                 "assets": [
                     "apps/signal-store-angular-demo-standalone/src/favicon.ico",
@@ -21,7 +21,7 @@
                 ],
                 "styles": [
                     "apps/signal-store-angular-demo-standalone/src/styles.scss",
-                    "node_modules/bootstrap/scss/bootstrap.scss",
+                    "node_modules/bootstrap/dist/css/bootstrap.css",
                     "node_modules/ngx-toastr/toastr.css"
                 ],
                 "scripts": []
@@ -43,18 +43,17 @@
                     "outputHashing": "all"
                 },
                 "development": {
-                    "buildOptimizer": false,
                     "optimization": false,
-                    "vendorChunk": true,
                     "extractLicenses": false,
                     "sourceMap": true,
                     "namedChunks": true
                 }
-            },
-            "defaultConfiguration": "production"
+            }
         },
         "serve": {
-            "executor": "@angular-devkit/build-angular:dev-server",
+            "executor": "@angular/build:dev-server",
+            "defaultConfiguration": "development",
+            "continuous": true,
             "configurations": {
                 "production": {
                     "buildTarget": "signal-store-angular-demo-standalone:build:production"
@@ -63,29 +62,36 @@
                     "buildTarget": "signal-store-angular-demo-standalone:build:development"
                 }
             },
-            "defaultConfiguration": "development"
+            "readyWhen": {
+                "signal": true
+            }
         },
         "extract-i18n": {
-            "executor": "@angular-devkit/build-angular:extract-i18n",
+            "executor": "@angular/build:extract-i18n",
             "options": {
                 "buildTarget": "signal-store-angular-demo-standalone:build"
             }
         },
-        "lint": {
-            "executor": "@nx/eslint:lint",
-            "outputs": ["{options.outputFile}"]
-        },
         "test": {
-            "executor": "@nx/jest:jest",
-            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
             "options": {
-                "jestConfig": "apps/signal-store-angular-demo-standalone/jest.config.ts"
+                "passWithNoTests": true
+            },
+            "configurations": {
+                "ci": {
+                    "ci": true,
+                    "coverage": true
+                }
             }
         },
         "serve-static": {
             "executor": "@nx/web:file-server",
+            "readyWhen": {
+                "signal": true
+            },
+            "dependsOn": ["build"],
             "options": {
-                "buildTarget": "signal-store-angular-demo-standalone:build"
+                "buildTarget": "signal-store-angular-demo-standalone:build",
+                "staticFilePath": "dist/apps/signal-store-angular-demo-standalone/browser"
             }
         }
     }

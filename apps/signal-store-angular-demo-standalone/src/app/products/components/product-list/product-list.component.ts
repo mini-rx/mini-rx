@@ -1,35 +1,26 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, model, output } from '@angular/core';
 import { Product } from '../../models/product';
-import { CurrencyPipe, NgClass, NgForOf, NgIf } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { CurrencyPipe } from '@angular/common';
+import { form, FormField } from '@angular/forms/signals';
 
 @Component({
     selector: 'app-product-list',
     templateUrl: './product-list.component.html',
-    styleUrls: ['./product-list.component.scss'],
-    standalone: true,
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CurrencyPipe, NgClass, FormsModule, NgForOf, NgIf],
+    styleUrl: './product-list.component.scss',
+    imports: [CurrencyPipe, FormField],
 })
 export class ProductListComponent {
-    @Input()
-    products: Product[] = [];
+    readonly products = input<Product[]>([]);
 
-    @Input()
-    selectedProduct: Product | undefined;
+    readonly selectedProduct = input<Product>();
 
-    @Input()
-    displayCode = false;
+    readonly displayCode = model(false);
 
-    @Input()
-    showCartBtn = false;
+    readonly displayCodeForm = form(this.displayCode);
 
-    @Output()
-    productSelect = new EventEmitter<Product>();
+    readonly showCartBtn = input(false);
 
-    @Output()
-    displayCodeChange = new EventEmitter<boolean>();
+    readonly productSelect = output<Product>();
 
-    @Output()
-    addToCart = new EventEmitter<Product>();
+    readonly addToCart = output<Product>();
 }

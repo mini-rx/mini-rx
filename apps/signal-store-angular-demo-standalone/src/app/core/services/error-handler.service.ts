@@ -1,4 +1,5 @@
 import { inject, Injectable } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Observable, throwError } from 'rxjs';
 import { ToastrService } from 'ngx-toastr';
 
@@ -8,7 +9,7 @@ import { ToastrService } from 'ngx-toastr';
 export class ErrorHandlerService {
     private toastr = inject(ToastrService);
 
-    handleError(err: any): Observable<never> {
+    handleError(err: HttpErrorResponse): Observable<never> {
         let errorMessage: string;
         if (err.error instanceof ErrorEvent) {
             // Client-side error

@@ -9,6 +9,7 @@
         "build": {
             "executor": "@angular-devkit/build-angular:browser",
             "outputs": ["{options.outputPath}"],
+            "defaultConfiguration": "production",
             "options": {
                 "outputPath": "dist/apps/mini-rx-angular-demo",
                 "index": "apps/mini-rx-angular-demo/src/index.html",
@@ -57,11 +58,13 @@
                     "sourceMap": true,
                     "namedChunks": true
                 }
-            },
-            "defaultConfiguration": "production"
+            }
         },
         "serve": {
             "executor": "@angular-devkit/build-angular:dev-server",
+            "dependsOn": ["^build"],
+            "defaultConfiguration": "development",
+            "continuous": true,
             "configurations": {
                 "production": {
                     "buildTarget": "mini-rx-angular-demo:build:production"
@@ -70,7 +73,9 @@
                     "buildTarget": "mini-rx-angular-demo:build:development"
                 }
             },
-            "defaultConfiguration": "development"
+            "readyWhen": {
+                "signal": true
+            }
         },
         "extract-i18n": {
             "executor": "@angular-devkit/build-angular:extract-i18n",
@@ -78,33 +83,15 @@
                 "buildTarget": "mini-rx-angular-demo:build"
             }
         },
-        "lint": {
-            "executor": "@nx/eslint:lint"
-        },
         "test": {
-            "executor": "@nx/jest:jest",
-            "outputs": ["{workspaceRoot}/coverage/apps/mini-rx-angular-demo"],
             "options": {
-                "jestConfig": "apps/mini-rx-angular-demo/jest.config.ts"
-            }
-        },
-        "serveAppAndWatchLibs": {
-            "executor": "nx:run-commands",
-            "options": {
-                "commands": [
-                    {
-                        "command": "nx build common --watch"
-                    },
-                    {
-                        "command": "nx build mini-rx-store --watch"
-                    },
-                    {
-                        "command": "nx build mini-rx-store-ng --watch"
-                    },
-                    {
-                        "command": "nx serve"
-                    }
-                ]
+                "passWithNoTests": true
+            },
+            "configurations": {
+                "ci": {
+                    "ci": true,
+                    "coverage": true
+                }
             }
         }
     }

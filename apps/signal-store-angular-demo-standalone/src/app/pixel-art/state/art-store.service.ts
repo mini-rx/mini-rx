@@ -1,6 +1,5 @@
 import { createComponentStore } from '@mini-rx/signal-store';
-import { Observable, timer } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { Observable, timer, map } from 'rxjs';
 import { Injectable, Signal } from '@angular/core';
 
 const initialState = {

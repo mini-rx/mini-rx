@@ -1,14 +1,12 @@
 import { Component, inject } from '@angular/core';
-import { RouterModule } from '@angular/router';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { ProductsFacade } from './products/state/products-facade.service';
 import { UserFacade } from './user/state/user-facade.service';
 
 @Component({
-    standalone: true,
-    imports: [RouterModule],
+    imports: [RouterLink, RouterLinkActive, RouterOutlet],
     selector: 'app-root',
     templateUrl: './app.component.html',
-    styleUrls: ['./app.component.scss'],
 })
 export class AppComponent {
     productsFacade = inject(ProductsFacade);

@@ -11,3 +11,7 @@ body {
     display: block;
     margin-right: 12px;
 }
+
+.label-font {
+    font: inherit;
+}

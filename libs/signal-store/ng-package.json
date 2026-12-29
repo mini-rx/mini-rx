@@ -1,8 +1,0 @@
-{
-    "$schema": "../../node_modules/ng-packagr/ng-package.schema.json",
-    "dest": "../../dist/libs/signal-store",
-    "lib": {
-        "entryFile": "src/index.ts"
-    },
-    "allowedNonPeerDependencies": ["@mini-rx/common"]
-}

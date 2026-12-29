@@ -1,5 +1,4 @@
-import { fromEvent, merge, Observable } from 'rxjs';
-import { map } from 'rxjs/operators';
+import { fromEvent, merge, Observable, map } from 'rxjs';
 
 const keyDowns$ = fromEvent<KeyboardEvent>(document, 'keydown');
 const keyUps$ = fromEvent<KeyboardEvent>(document, 'keyup');
