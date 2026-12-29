@@ -2,14 +2,27 @@
     "extends": "./tsconfig.json",
     "compilerOptions": {
         "outDir": "../../dist/out-tsc",
+        "paths": {
+            "@mini-rx/common": ["dist/libs/common"],
+            "mini-rx-store": ["dist/libs/mini-rx-store"]
+        },
         "declaration": true,
         "declarationMap": true,
         "inlineSources": true,
         "types": [],
         "stripInternal": true,
         "target": "ES2022",
-        "useDefineForClassFields": false
+        "useDefineForClassFields": false,
+        "moduleResolution": "bundler"
     },
     "exclude": ["src/test-setup.ts", "**/*.spec.ts", "**/*.test.ts", "jest.config.ts"],
-    "include": ["**/*.ts"]
+    "include": ["**/*.ts"],
+    "angularCompilerOptions": {
+        "extendedDiagnostics": {
+            "checks": {
+                "nullishCoalescingNotNullable": "suppress",
+                "optionalChainNotNullable": "suppress"
+            }
+        }
+    }
 }

@@ -39,15 +39,15 @@ const updatedAsyncUser: Partial<UserState> = {
     age: 31,
 };
 
-function fakeApiGet(): Observable<UserState> {
+function fakeApiGet(): Observable<Partial<UserState>> {
     return cold('---a', { a: asyncUser });
 }
 
-function fakeApiUpdate(): Observable<UserState> {
+function fakeApiUpdate(): Observable<Partial<UserState>> {
     return cold('-a', { a: updatedAsyncUser });
 }
 
-function fakeApiWithError(): Observable<UserState> {
+function fakeApiWithError(): Observable<Partial<UserState>> {
     return cold('-#');
 }
 
@@ -183,7 +183,7 @@ describe('Store Config', () => {
 
     it('should throw when calling Store.config after a Feature Store was initialized', () => {
         createFeatureStore('tooEarlyInstantiatedFeatureStore', {});
-        expect(() => StoreCore.configureStore({})).toThrowError(
+        expect(() => StoreCore.configureStore({})).toThrow(
             '`configureStore` detected reducers. Did you instantiate FeatureStores before calling `configureStore`?'
         );
     });
@@ -424,7 +424,7 @@ describe('Store', () => {
     });
 
     it('should throw when reusing feature name', () => {
-        expect(() => store.feature<UserState>('oneMoreFeature', userReducer)).toThrowError();
+        expect(() => store.feature<UserState>('oneMoreFeature', userReducer)).toThrow();
     });
 
     it('should dispatch an initial action when adding a feature', () => {

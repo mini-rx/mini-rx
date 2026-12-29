@@ -1,7 +1,7 @@
 <div class="card h-100">
     <div class="card-header d-flex">
         <span class="flex-grow-1">Products</span>
-        <label>
+        <label class="mb-0">
             <input
                 class="form-check-input"
                 type="checkbox"
@@ -11,26 +11,34 @@
             Display Product Code
         </label>
     </div>
-    <ul class="list-group">
-        <li
-            class="list-group-item d-flex align-items-center"
-            *ngFor="let product of products"
+    <div class="list-group">
+        @for (product of products; track product) {
+        <div
+            class="list-group-item list-group-item-action d-flex align-items-center"
             [ngClass]="{ active: selectedProduct?.id === product.id }"
-            (click)="productSelect.emit(product)"
         >
-            <span class="flex-grow-1">
-                {{ product.productName }}
-                <ng-container *ngIf="displayCode">({{ product.productCode }})</ng-container>
-            </span>
-            <div class="mr-2">
-                {{ product.price | currency }}
-            </div>
-
-            <span
-                *ngIf="showCartBtn"
-                class="btn bi bi-cart-plus-fill text-primary"
-                (click)="$event.stopPropagation(); addToCart.emit(product)"
-            ></span>
-        </li>
-    </ul>
+            <button
+                type="button"
+                class="select-btn stretched-link d-flex flex-grow-1 text-left bg-transparent border-0 p-0"
+                (click)="productSelect.emit(product)"
+            >
+                <span class="flex-grow-1">
+                    {{ product.productName }}
+                    @if (displayCode) { ({{ product.productCode }}) }
+                </span>
+                <span class="mr-2">
+                    {{ product.price | currency }}
+                </span>
+            </button>
+            @if (showCartBtn) {
+            <button
+                type="button"
+                aria-label="Add {{ product.productName }} to cart"
+                class="btn bi bi-cart-plus-fill text-primary my-n2"
+                (click)="addToCart.emit(product)"
+            ></button>
+            }
+        </div>
+        }
+    </div>
 </div>

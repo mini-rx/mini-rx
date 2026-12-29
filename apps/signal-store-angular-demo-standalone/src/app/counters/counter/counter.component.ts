@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { Component } from '@angular/core';
 import { createFeatureStore } from '@mini-rx/signal-store';
 
 const initialState = {
@@ -28,9 +28,6 @@ function createCounterStore() {
 @Component({
     selector: 'app-counter',
     templateUrl: './counter.component.html',
-    styleUrls: ['./counter.component.scss'],
-    standalone: true,
-    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CounterComponent {
     counterStore = createCounterStore();

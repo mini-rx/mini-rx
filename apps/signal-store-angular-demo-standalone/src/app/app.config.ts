@@ -1,5 +1,9 @@
-import { ApplicationConfig, importProvidersFrom } from '@angular/core';
-import { provideRouter, withEnabledBlockingInitialNavigation } from '@angular/router';
+import {
+    ApplicationConfig,
+    importProvidersFrom,
+    provideBrowserGlobalErrorListeners,
+} from '@angular/core';
+import { provideRouter } from '@angular/router';
 import { appRoutes } from './app.routes';
 import {
     ImmutableStateExtension,
@@ -15,13 +19,12 @@ import { HttpClientInMemoryWebApiModule } from 'angular-in-memory-web-api';
 import { DbService } from './api/db.service';
 import { productsReducer } from './products/state/products.reducer';
 import { ProductsEffects } from './products/state/products.effects';
-import { provideAnimations } from '@angular/platform-browser/animations';
 
 export const appConfig: ApplicationConfig = {
     providers: [
+        provideBrowserGlobalErrorListeners(),
         provideHttpClient(),
-        provideRouter(appRoutes, withEnabledBlockingInitialNavigation()),
-        provideAnimations(),
+        provideRouter(appRoutes),
         provideToastr(),
         importProvidersFrom(
             HttpClientInMemoryWebApiModule.forRoot(DbService, {

@@ -12,7 +12,7 @@ import {
     Store,
     StoreExtension,
 } from 'mini-rx-store';
-import { Injectable, NgModule } from '@angular/core';
+import { Injectable, NgModule, inject } from '@angular/core';
 import { catchError, map, mergeMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import { EffectsModule } from '../effects.module';
@@ -102,6 +102,8 @@ class Counter5Module {}
 
 @Injectable()
 export class TodoEffects {
+    private actions$ = inject(Actions);
+
     loadTodos$ = createEffect(
         this.actions$.pipe(
             ofType(loadAction.type),
@@ -121,19 +123,17 @@ export class TodoEffects {
         ),
         { dispatch: false }
     );
-
-    constructor(private actions$: Actions) {}
 }
 
 @Injectable()
 export class TodoEffectsNOK {
+    private actions$ = inject(Actions);
+
     // Effect is not registered because it is not using createEffect!
     loadTodos$ = this.actions$.pipe(
         ofType(loadAction3.type),
         mergeMap(() => of('some result').pipe(map((res) => loadSuccessAction3)))
     );
-
-    constructor(private actions$: Actions) {}
 }
 
 class CounterFeatureStore extends FeatureStore<CounterState> {

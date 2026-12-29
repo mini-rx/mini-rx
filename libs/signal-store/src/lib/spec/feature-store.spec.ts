@@ -34,6 +34,7 @@ import {
     runInInjectionContext,
     signal,
     Signal,
+    ChangeDetectionStrategy,
 } from '@angular/core';
 import { toObservable } from '@angular/core/rxjs-interop';
 
@@ -298,6 +299,7 @@ describe('FeatureStore', () => {
 
         @Component({
             template: ``,
+            standalone: false,
         })
         class WelcomeComponent {
             private fs = createFeatureStore('someFeature', counterInitialState);
@@ -557,7 +559,7 @@ describe('FeatureStore', () => {
         setupStore();
         setupCounterFeatureStore();
 
-        expect(() => counterFeatureStore.undo({ type: 'someType' })).toThrowError(
+        expect(() => counterFeatureStore.undo({ type: 'someType' })).toThrow(
             '@mini-rx: UndoExtension is not initialized.'
         );
     });
@@ -594,7 +596,7 @@ describe('FeatureStore', () => {
                 super('imperative-state-read', { count: 1, name: '' });
 
                 effect(() => {
-                    this.state.count; // Imperative state read
+                    const count = this.state.count; // Imperative state read
                     this.effectRunCount++;
                 });
             }

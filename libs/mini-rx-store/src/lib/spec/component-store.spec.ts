@@ -220,34 +220,34 @@ describe('ComponentStore', () => {
 
     it('should throw when accessing not initialized state', () => {
         const cs = createComponentStore();
-        expect(() => cs.state).toThrowError(
+        expect(() => cs.state).toThrow(
             '@mini-rx: ComponentStore has no initialState yet. Please provide an initialState before updating/getting state.'
         );
     });
 
     it('should throw when updating state and no initial state was provided', () => {
         const cs = createComponentStore();
-        expect(() => cs.setState((state) => state)).toThrowError(
+        expect(() => cs.setState((state) => state)).toThrow(
             '@mini-rx: ComponentStore has no initialState yet. Please provide an initialState before updating/getting state.'
         );
     });
 
     it('should throw when calling setInitialState, but initial state was provided already', () => {
         const cs = createComponentStore(counterInitialState);
-        expect(() => cs.setInitialState(counterInitialState)).toThrowError(
+        expect(() => cs.setInitialState(counterInitialState)).toThrow(
             '@mini-rx: ComponentStore has initialState already.'
         );
 
         const cs2 = createComponentStore();
         cs2.setInitialState(counterInitialState);
-        expect(() => cs.setInitialState(counterInitialState)).toThrowError(
+        expect(() => cs.setInitialState(counterInitialState)).toThrow(
             '@mini-rx: ComponentStore has initialState already.'
         );
     });
 
     it('should throw when calling `configureComponentStores` more than once', () => {
         configureComponentStores({ extensions: [] });
-        expect(() => configureComponentStores({ extensions: [] })).toThrowError(
+        expect(() => configureComponentStores({ extensions: [] })).toThrow(
             '@mini-rx: ComponentStore config was set multiple times.'
         );
     });
@@ -255,7 +255,7 @@ describe('ComponentStore', () => {
     it('should throw when using undo without extension', () => {
         const cs = createComponentStore();
 
-        expect(() => cs.undo({ type: 'someType' })).toThrowError(
+        expect(() => cs.undo({ type: 'someType' })).toThrow(
             '@mini-rx: ComponentStore has no UndoExtension yet.'
         );
     });
@@ -271,7 +271,7 @@ describe('ComponentStore', () => {
             createComponentStore(undefined, {
                 extensions: [new MyExtension() as ComponentStoreExtension],
             })
-        ).toThrowError('@mini-rx: Extension "MyExtension" is not supported by Component Store.');
+        ).toThrow('@mini-rx: Extension "MyExtension" is not supported by Component Store.');
     });
 
     it('should queue actions', () => {

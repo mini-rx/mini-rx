@@ -7,31 +7,31 @@
     "tags": ["scope:signal-store"],
     "targets": {
         "build": {
-            "executor": "@nx/angular:package",
+            "executor": "@angular/build:library",
             "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+            "defaultConfiguration": "production",
             "options": {
-                "project": "libs/signal-store/ng-package.json"
+                "outputPath": "dist/libs/signal-store",
+                "tsConfig": "libs/signal-store/tsconfig.lib.json",
+                "allowedNonPeerDependencies": ["@mini-rx/common"]
             },
             "configurations": {
                 "production": {
                     "tsConfig": "libs/signal-store/tsconfig.lib.prod.json"
                 },
-                "development": {
-                    "tsConfig": "libs/signal-store/tsconfig.lib.json"
-                }
-            },
-            "defaultConfiguration": "production"
-        },
-        "test": {
-            "executor": "@nx/jest:jest",
-            "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
-            "options": {
-                "jestConfig": "libs/signal-store/jest.config.ts"
+                "development": {}
             }
         },
-        "lint": {
-            "executor": "@nx/eslint:lint",
-            "outputs": ["{options.outputFile}"]
+        "test": {
+            "options": {
+                "passWithNoTests": true
+            },
+            "configurations": {
+                "ci": {
+                    "ci": true,
+                    "coverage": true
+                }
+            }
         },
         "version": {
             "executor": "@jscutlery/semver:version",

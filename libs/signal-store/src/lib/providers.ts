@@ -1,5 +1,5 @@
 import {
-    ENVIRONMENT_INITIALIZER,
+    ENVIRONMENT_INITIALIZER, // `provideEnvironmentInitializer` is only available in Angular 19+
     EnvironmentProviders,
     inject,
     makeEnvironmentProviders,
@@ -60,9 +60,7 @@ export function provideStore<T>(config: StoreConfig<T>): EnvironmentProviders {
         {
             provide: ENVIRONMENT_INITIALIZER,
             multi: true,
-            useFactory() {
-                return () => inject(STORE_PROVIDER);
-            },
+            useValue: () => inject(STORE_PROVIDER),
         },
     ]);
 }
@@ -94,9 +92,7 @@ export function provideFeature<T>(
         {
             provide: ENVIRONMENT_INITIALIZER,
             multi: true,
-            useFactory() {
-                return () => inject(FEATURE_PROVIDER);
-            },
+            useValue: () => inject(FEATURE_PROVIDER),
         },
     ]);
 }
@@ -133,9 +129,7 @@ export function provideEffects(
         {
             provide: ENVIRONMENT_INITIALIZER,
             multi: true,
-            useFactory() {
-                return () => inject(EFFECTS_PROVIDER);
-            },
+            useValue: () => inject(EFFECTS_PROVIDER),
         },
     ]);
 }
@@ -150,9 +144,7 @@ export function provideComponentStoreConfig(config: ComponentStoreConfig) {
         {
             provide: ENVIRONMENT_INITIALIZER,
             multi: true,
-            useFactory() {
-                return () => inject(COMPONENT_STORE_CONFIG_PROVIDER);
-            },
+            useValue: () => inject(COMPONENT_STORE_CONFIG_PROVIDER),
         },
     ]);
 }

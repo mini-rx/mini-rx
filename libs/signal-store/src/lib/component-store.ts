@@ -70,9 +70,11 @@ export class ComponentStore<StateType extends object> implements ComponentStoreL
     }
 
     undo(action: Action): void {
-        this.hasUndoExtension
-            ? this.actionsOnQueue.dispatch(undo(action))
-            : miniRxError(`${this.constructor.name} has no UndoExtension yet.`);
+        if (this.hasUndoExtension) {
+            this.actionsOnQueue.dispatch(undo(action));
+        } else {
+            miniRxError(`${this.constructor.name} has no UndoExtension yet.`);
+        }
     }
 
     setState = createUpdateFn(this.updateState);

@@ -1,5 +1,13 @@
+.select-btn {
+    color: inherit;
+}
+
 .bi-cart-plus-fill {
     font-size: 24px;
+    line-height: 1;
+    /* Above the `stretched-link` of the row */
+    position: relative;
+    z-index: 2;
 }
 
 .active .bi-cart-plus-fill {

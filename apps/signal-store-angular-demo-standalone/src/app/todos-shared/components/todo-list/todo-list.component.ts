@@ -1,22 +1,14 @@
-import { ChangeDetectionStrategy, Component, EventEmitter, Input, Output } from '@angular/core';
+import { Component, input, output } from '@angular/core';
 import { Todo } from '../../models/todo';
-import { CommonModule, NgClass } from '@angular/common';
 
 @Component({
     selector: 'app-todo-list',
     templateUrl: './todo-list.component.html',
-    styleUrls: ['./todo-list.component.scss'],
-    changeDetection: ChangeDetectionStrategy.OnPush,
-    standalone: true,
-    imports: [NgClass, CommonModule],
 })
 export class TodoListComponent {
-    @Input()
-    todos: Todo[] = [];
+    readonly todos = input<Todo[]>([]);
 
-    @Input()
-    selectedTodo: Todo | undefined;
+    readonly selectedTodo = input<Todo>();
 
-    @Output()
-    selectTodo = new EventEmitter<Todo>();
+    readonly selectTodo = output<Todo>();
 }

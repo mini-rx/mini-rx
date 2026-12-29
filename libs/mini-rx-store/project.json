@@ -5,43 +5,15 @@
     "projectType": "library",
     "tags": ["scope:mini-rx-store"],
     "targets": {
-        "build": {
-            "executor": "@nx/rollup:rollup",
-            "outputs": ["{options.outputPath}"],
-            "options": {
-                "outputPath": "dist/libs/mini-rx-store",
-                "tsConfig": "libs/mini-rx-store/tsconfig.lib.json",
-                "project": "libs/mini-rx-store/package.json",
-                "entryFile": "libs/mini-rx-store/src/index.ts",
-                "format": ["esm", "cjs"],
-                "globals": [
-                    {
-                        "global": "Rx",
-                        "moduleId": "rxjs"
-                    },
-                    {
-                        "global": "Rx",
-                        "moduleId": "rxjs/operators"
-                    }
-                ],
-                "assets": [
-                    {
-                        "glob": "libs/mini-rx-store/README.md",
-                        "input": ".",
-                        "output": "."
-                    }
-                ]
-            }
-        },
-        "lint": {
-            "executor": "@nx/eslint:lint",
-            "outputs": ["{options.outputFile}"]
-        },
         "test": {
-            "executor": "@nx/jest:jest",
-            "outputs": ["{workspaceRoot}/coverage/libs/mini-rx-store"],
             "options": {
-                "jestConfig": "libs/mini-rx-store/jest.config.ts"
+                "passWithNoTests": true
+            },
+            "configurations": {
+                "ci": {
+                    "ci": true,
+                    "coverage": true
+                }
             }
         },
         "version": {

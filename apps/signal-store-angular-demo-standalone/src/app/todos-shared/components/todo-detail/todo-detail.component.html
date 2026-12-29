@@ -1,21 +1,19 @@
 <div class="card h-100">
     <div class="card-header">
-        <span>{{ todo.id ? 'Edit Todo' : 'Create Todo' }}</span>
+        <span>{{ todo().id ? 'Edit Todo' : 'Create Todo' }}</span>
         <button (click)="closed.emit()" type="button" class="close" aria-label="Close">
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
     <div class="card-body">
-        <form #form="ngForm">
+        <form [formRoot]="todoForm">
             <div class="form-group">
                 <label for="title">Title</label>
                 <input
                     class="form-control"
                     type="text"
-                    [(ngModel)]="todo.title"
-                    required
+                    [formField]="todoForm.title"
                     id="title"
-                    name="title"
                     placeholder="Name (required)"
                 />
             </div>
@@ -26,21 +24,19 @@
                         type="checkbox"
                         class="custom-control-input"
                         id="isDone"
-                        [(ngModel)]="todo.isDone"
-                        name="isDone"
+                        [formField]="todoForm.isDone"
                     />
                     <label class="custom-control-label" for="isDone">Done</label>
                 </div>
             </div>
-            <div class="form-group">
-                <label class="d-block">Categories</label>
+            <fieldset class="form-group">
+                <legend class="label-font">Categories</legend>
                 <div class="form-check form-check-inline">
                     <input
                         class="form-check-input"
                         type="checkbox"
                         id="isPrivate"
-                        name="isPrivate"
-                        [(ngModel)]="todo.isPrivate"
+                        [formField]="todoForm.isPrivate"
                     />
                     <label class="form-check-label text-primary" for="isPrivate">Private</label>
                 </div>
@@ -49,22 +45,23 @@
                         class="form-check-input"
                         type="checkbox"
                         id="isBusiness"
-                        name="isBusiness"
-                        [(ngModel)]="todo.isBusiness"
+                        [formField]="todoForm.isBusiness"
                     />
                     <label class="form-check-label text-info" for="isBusiness">Business</label>
                 </div>
-            </div>
+            </fieldset>
             <button
                 class="btn btn-primary mr-2"
-                (click)="submit()"
-                [disabled]="!form.valid || !form.dirty"
+                type="submit"
+                [disabled]="!todoForm().valid() || !todoForm().dirty()"
             >
                 Save
             </button>
-            <button *ngIf="todo.id" class="btn btn-primary btn-danger" (click)="delete.emit(todo)">
+            @if (todo().id) {
+            <button type="button" class="btn btn-primary btn-danger" (click)="delete.emit(todo())">
                 Delete
             </button>
+            }
         </form>
     </div>
 </div>

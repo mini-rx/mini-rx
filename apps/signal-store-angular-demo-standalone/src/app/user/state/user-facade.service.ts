@@ -12,7 +12,7 @@ export interface Permissions {
     canUpdateProducts: boolean;
 }
 
-interface User {
+export interface User {
     firstName: string;
     lastName: string;
 }
