@@ -12,6 +12,7 @@ import {
     provideFeature,
     provideStore,
 } from '../providers';
+
 const loadAction: Action = {
     type: 'LOAD',
 };
@@ -33,12 +34,15 @@ const loadSuccessAction3: Action = {
 const loadFailAction: Action = {
     type: 'LOAD_FAIL',
 };
+
 interface CounterState {
     counter: number;
 }
+
 const counterInitialState: CounterState = {
     counter: 1,
 };
+
 function counterReducer(state: CounterState = counterInitialState, action: Action) {
     switch (action.type) {
         case 'counter':
@@ -50,13 +54,16 @@ function counterReducer(state: CounterState = counterInitialState, action: Actio
             return state;
     }
 }
+
 const featureMetaReducerSpy = jest.fn();
+
 function featureMetaReducer(reducer: Reducer<any>): Reducer<any> {
     return (state, action) => {
         featureMetaReducerSpy(state);
         return reducer(state, action);
     };
 }
+
 @Injectable()
 class TodoEffects {
     private actions$ = inject(Actions);
@@ -72,6 +79,7 @@ class TodoEffects {
             )
         )
     );
+
     nonDispatchingEffect$ = createRxEffect(
         this.actions$.pipe(
             ofType(loadAction2.type),
@@ -80,6 +88,7 @@ class TodoEffects {
         { dispatch: false }
     );
 }
+
 @Injectable()
 class TodoEffectsNOK {
     private actions$ = inject(Actions);
@@ -90,34 +99,44 @@ class TodoEffectsNOK {
         mergeMap(() => of('some result').pipe(map((res) => loadSuccessAction3)))
     );
 }
+
 class CounterFeatureStore extends FeatureStore<CounterState> {
     constructor() {
         super('counterFs', counterInitialState);
     }
+
     inc() {
         this.setState((state) => ({
             counter: state.counter + 1,
         }));
     }
 }
+
 const globalCsExtensions = [new MockLoggerExtension(), new MockImmutableStateExtension()];
+
 describe(`Providers`, () => {
     let actions$: Actions;
     let store: Store;
+
     const rootMetaReducerSpy = jest.fn();
+
     function rootMetaReducer(reducer: Reducer<any>): Reducer<any> {
         return (state, action) => {
             rootMetaReducerSpy(state);
             return reducer(state, action);
         };
     }
+
     const extensionSpy = jest.fn();
+
     class SomeExtension extends StoreExtension {
         id = 1; // id does not matter, but it has to be implemented
+
         init(): void {
             extensionSpy();
         }
     }
+
     beforeAll(() => {
         TestBed.configureTestingModule({
             providers: [
@@ -144,12 +163,15 @@ describe(`Providers`, () => {
                 }),
             ],
         });
+
         actions$ = TestBed.inject(Actions);
         store = TestBed.inject(Store);
     });
+
     it(`should provide Store`, () => {
         expect(store).toBeTruthy();
     });
+
     it(`should initialize Store`, () => {
         const selectedState = store.select((state) => state);
         expect(selectedState()).toEqual({
@@ -157,46 +179,61 @@ describe(`Providers`, () => {
             counter2: { counter: 1 },
             counter3: { counter: 555 }, // forFeature config initial state
         });
+
         expect(rootMetaReducerSpy).toHaveBeenCalledTimes(3);
         expect(featureMetaReducerSpy).toHaveBeenCalledTimes(1);
         expect(extensionSpy).toHaveBeenCalledTimes(1);
     });
+
     it(`should provide Actions`, () => {
         expect(actions$).toBeTruthy();
     });
+
     it(`should update state`, () => {
         store.dispatch({ type: 'counter' });
         const selectedState = store.select((state) => state);
+
         expect(selectedState()).toEqual({
             counter1: { counter: 112 },
             counter2: { counter: 2 },
             counter3: { counter: 556 },
         });
+
         expect(rootMetaReducerSpy).toHaveBeenCalledTimes(4);
         expect(featureMetaReducerSpy).toHaveBeenCalledTimes(2);
     });
+
     it(`should run effect`, () => {
         const spy = jest.fn();
         actions$.subscribe(spy);
+
         store.dispatch(loadAction);
+
         expect(spy).toHaveBeenCalledTimes(2);
         expect(spy).toHaveBeenCalledWith(loadAction);
         expect(spy).toHaveBeenCalledWith(loadSuccessAction);
     });
+
     it(`should run non-dispatching effect`, () => {
         const spy = jest.fn();
         actions$.subscribe(spy);
+
         store.dispatch(loadAction2);
+
         expect(spy).toHaveBeenCalledWith(loadAction2);
         expect(spy).not.toHaveBeenCalledWith(loadSuccessAction);
     });
+
     it(`should NOT run effects from TodoEffectsNOK`, () => {
         const spy = jest.fn();
         actions$.subscribe(spy);
+
         store.dispatch(loadAction3);
+
         expect(spy).toHaveBeenCalledWith(loadAction3);
         expect(spy).not.toHaveBeenCalledWith(loadSuccessAction3);
     });
+
     describe(`FeatureStore`, () => {
         let fs: CounterFeatureStore;
         beforeAll(() => {
@@ -204,8 +241,10 @@ describe(`Providers`, () => {
                 return new CounterFeatureStore();
             });
         });
+
         it(`should add Feature Store`, () => {
             const selectedState = store.select((state) => state);
+
             expect(selectedState()).toEqual({
                 counter1: { counter: 112 },
                 counterFs: { counter: 1 },
@@ -214,10 +253,13 @@ describe(`Providers`, () => {
             });
         });
     });
+
     describe(`ComponentStore`, () => {
         // Just make sure that the global config is set via provideComponentStoreConfig
+
         it('should set global component store config', () => {
             const globalExtensions = globalCsConfig.get()?.extensions ?? [];
+
             expect(globalExtensions[0]).toBe(globalCsExtensions[0]);
             expect(globalExtensions[1]).toBe(globalCsExtensions[1]);
         });

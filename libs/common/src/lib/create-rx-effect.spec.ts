@@ -1,10 +1,12 @@
 import { createRxEffect, hasEffectMetaData } from './create-rx-effect';
 import { Observable, of } from 'rxjs';
 import { Action } from './models';
+
 describe('createRxEffect', () => {
     it('should dispatch by default', () => {
         const actionStream$: Observable<Action> = of({ type: 'someAction' });
         const effect = createRxEffect(actionStream$);
+
         expect(effect['@mini-rx/effectMetaData']).toEqual(
             expect.objectContaining({ dispatch: true })
         );
@@ -14,6 +16,7 @@ describe('createRxEffect', () => {
         const effect = createRxEffect(actionStream$, {
             dispatch: false,
         });
+
         expect(effect['@mini-rx/effectMetaData']).toEqual(
             expect.objectContaining({ dispatch: false })
         );
@@ -22,15 +25,18 @@ describe('createRxEffect', () => {
         const effect = createRxEffect(of('foo'), {
             dispatch: false,
         });
+
         expect(effect['@mini-rx/effectMetaData']).toEqual(
             expect.objectContaining({ dispatch: false })
         );
     });
 });
+
 describe('hasEffectMetaData', () => {
     it('should detect meta data', () => {
         expect(hasEffectMetaData(createRxEffect(of({ type: 'someAction' })))).toBe(true);
     });
+
     it('should NOT detect meta data', () => {
         expect(hasEffectMetaData(of({ type: 'someAction' }))).toBe(false);
     });
