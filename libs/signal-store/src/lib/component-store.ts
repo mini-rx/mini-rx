@@ -19,7 +19,6 @@ import {
     UpdateStateCallback,
 } from '@mini-rx/common';
 import { createSelectableWritableSignal } from './create-selectable-signal';
-import { createDeepSignal, DeepSignal } from './deep-signal';
 import { ComponentStoreLike } from './models';
 import { createRxEffectFn } from './create-rx-effect-fn';
 import { createConnectFn } from './create-connect-fn';
@@ -42,7 +41,6 @@ export class ComponentStore<StateType extends object> implements ComponentStoreL
     get state(): StateType {
         return untracked(() => this._state.get());
     }
-    readonly signalState: DeepSignal<StateType> = createDeepSignal(this._state.select());
 
     private updateState: UpdateStateCallback<StateType> = (
         stateOrCallback: StateOrCallback<StateType>,

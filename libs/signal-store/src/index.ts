@@ -5,7 +5,6 @@
 export { Store } from './lib/store';
 export { FeatureStore, createFeatureStore } from './lib/feature-store';
 export { ComponentStore, createComponentStore } from './lib/component-store';
-export { DeepSignal, DeepSignalOf } from './lib/deep-signal';
 export {
     createSelector,
     createFeatureStateSelector,
