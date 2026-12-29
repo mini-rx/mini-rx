@@ -2,6 +2,19 @@
 
 This file was generated using [@jscutlery/semver](https://github.com/jscutlery/semver).
 
+## [6.1.3](https://github.com/spierala/mini-rx-store/compare/mini-rx-store-6.1.2...mini-rx-store-6.1.3) (2026-12-29)
+
+
+### Bug Fixes
+
+* **common, signal-store:** do not leave subscriptions open when the store is destroyed ([8e15385](https://github.com/spierala/mini-rx-store/commit/8e1538592e106fe2371586c94efaed6129036ee9))
+* **mini-rx-store, signal-store:** only allow compatible versions of @mini-rx/common ([e3c4109](https://github.com/spierala/mini-rx-store/commit/e3c4109413a40ccfc19bd36c713cef52069251fa))
+* **mini-rx-store, signal-store:** require @mini-rx/common 2.2.0 ([3c1d3d3](https://github.com/spierala/mini-rx-store/commit/3c1d3d3ac625d9666197b986849e83a41e10f2ca))
+* **mini-rx-store, signal-store:** select state with falsy keys ([032c4fd](https://github.com/spierala/mini-rx-store/commit/032c4fd46a9b7bb293b3c20ddb892e5219dbce4c))
+* **mini-rx-store, signal-store:** select undefined if state key does not exist ([2d6d750](https://github.com/spierala/mini-rx-store/commit/2d6d750305cae56ec235cb5f0ae4a04cebe1bdbf))
+* **mini-rx-store:** do not add feature state after the FeatureStore was destroyed ([652ef07](https://github.com/spierala/mini-rx-store/commit/652ef072d2ea8aaefd257c29d1675af993d3acc0))
+* **mini-rx-store:** do not remove state of another FeatureStore on destroy ([b2c1b19](https://github.com/spierala/mini-rx-store/commit/b2c1b194ac32da1cd08d3a3c7d14e6d7ea27dcf7))
+
 ## [6.1.2](https://github.com/spierala/mini-rx-store/compare/mini-rx-store-6.1.1...mini-rx-store-6.1.2) (2025-06-12)
 
 
