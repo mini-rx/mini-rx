@@ -19,6 +19,7 @@ import {
     UpdateStateCallback,
 } from '@mini-rx/common';
 import { createSelectableWritableSignal } from './create-selectable-signal';
+import { createSelectSignalsFn } from './create-select-signals-fn';
 import { ComponentStoreLike } from './models';
 import { createRxEffectFn } from './create-rx-effect-fn';
 import { createConnectFn } from './create-connect-fn';
@@ -81,6 +82,7 @@ export class ComponentStore<StateType extends object> implements ComponentStoreL
     connect = createConnectFn(this.updateState);
     rxEffect = createRxEffectFn();
     select = this._state.select;
+    selectSignals = createSelectSignalsFn(this._state.select());
 
     private destroy(): void {
         // Dispatch an action really just for logging via LoggerExtension

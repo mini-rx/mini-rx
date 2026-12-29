@@ -31,16 +31,14 @@ export class TodosSimpleFacade extends FeatureStore<TodosState> {
     private apiService = inject(TodosApiService);
 
     // STATE SIGNALS
-    todosDone: Signal<Todo[]> = this.select((state) => {
-        const filteredTodos = filterTodos(state.todos, state.filter);
-        return filteredTodos.filter((todo) => todo.isDone);
-    });
-    todosNotDone: Signal<Todo[]> = this.select((state) => {
-        const filteredTodos = filterTodos(state.todos, state.filter);
-        return filteredTodos.filter((todo) => !todo.isDone);
-    });
-    filter: Signal<TodoFilter> = this.select((state) => state.filter);
-    selectedTodo: Signal<Todo | undefined> = this.select((state) => state.selectedTodo);
+    todosDone: Signal<Todo[]> = this.selectSignals(({ todos, filter }) =>
+        filterTodos(todos(), filter()).filter((todo) => todo.isDone)
+    );
+    todosNotDone: Signal<Todo[]> = this.selectSignals(({ todos, filter }) =>
+        filterTodos(todos(), filter()).filter((todo) => !todo.isDone)
+    );
+    filter: Signal<TodoFilter> = this.selectSignals('filter');
+    selectedTodo: Signal<Todo | undefined> = this.selectSignals('selectedTodo');
 
     constructor() {
         super('todos-simple', initialState);
