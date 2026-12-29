@@ -6335,10 +6335,10 @@ angular-eslint@22.9.0:
     "@typescript-eslint/types" "^8.0.0"
     "@typescript-eslint/utils" "^8.0.0"
 
-angular-in-memory-web-api@^0.17.0:
-  version "0.17.0"
-  resolved "https://registry.yarnpkg.com/angular-in-memory-web-api/-/angular-in-memory-web-api-0.17.0.tgz#e0d8935f5fc67e8521ff380eae0aee7f4520a752"
-  integrity sha512-q1VPfyg8B0dBKjjURitxFnUBqEiR4JyATxgHuAVTLfgcMJwJIBqfEYrejCPRE2GslzqMjf2PdLklxoYs/HDd7Q==
+angular-in-memory-web-api@^0.22.0:
+  version "0.22.0"
+  resolved "https://registry.yarnpkg.com/angular-in-memory-web-api/-/angular-in-memory-web-api-0.22.0.tgz#dd6bee16276ed62c26fc90e8b76a2ff5d19338ea"
+  integrity sha512-rI+jiMmU54eomusiKh46EXaV1+FzGSr9VIeRN7+RhCISf5j4ngK/VS4yT2lws5FfdX18obyYZnO456lmI8kluA==
   dependencies:
     tslib "^2.3.0"
 
