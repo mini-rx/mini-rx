@@ -14,6 +14,7 @@ import {
     Action,
     Actions,
     FeatureConfig,
+    ofType,
     Reducer,
     StoreConfig,
     tapResponse,
@@ -24,10 +25,13 @@ import { StoreModule } from '../modules/store.module';
 import { Store } from '../store';
 import {
     Component,
+    computed,
+    createEnvironmentInjector,
     effect,
     EnvironmentInjector,
     inject,
     Injectable,
+    runInInjectionContext,
     signal,
     Signal,
 } from '@angular/core';
@@ -629,5 +633,219 @@ describe('FeatureStore', () => {
             TestBed.flushEffects();
             expect(service.effectRunCount).toBe(1); // increment should not trigger effect!
         });
+    });
+
+    it('should select `undefined` with key after the FeatureStore was destroyed', () => {
+        const injector = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+        const fs = runInInjectionContext(injector, () =>
+            createFeatureStore<CounterState>('selectAfterDestroy', { counter: 1 })
+        );
+        const counter = fs.select('counter');
+        expect(counter()).toBe(1);
+
+        injector.destroy();
+        expect(counter()).toBe(undefined);
+    });
+
+    describe('Update state inside `effect`', () => {
+        // Prevents an endless loop if the `effect` triggers itself
+        const maxRunCount = 10;
+
+        it('should not make the `effect` depend on the state when using `setState`', () => {
+            const source = signal(1);
+            let effectRunCount = 0;
+
+            TestBed.runInInjectionContext(() => {
+                const fs = createFeatureStore<CounterState>('setStateInEffect', { counter: 0 });
+
+                effect(
+                    () => {
+                        source();
+                        effectRunCount++;
+                        if (effectRunCount < maxRunCount) {
+                            fs.setState((state) => ({ counter: state.counter + 1 }));
+                        }
+                    },
+                    { allowSignalWrites: true }
+                );
+
+                TestBed.flushEffects();
+                expect(effectRunCount).toBe(1);
+                expect(fs.state.counter).toBe(1);
+
+                fs.setState({ counter: 5 });
+                TestBed.flushEffects();
+                expect(effectRunCount).toBe(1); // State changes should not trigger the effect
+
+                source.set(2);
+                TestBed.flushEffects();
+                expect(effectRunCount).toBe(2); // The effect still reacts to its own dependencies
+                expect(fs.state.counter).toBe(6);
+            });
+        });
+
+        it('should not make the `effect` depend on the state when using `Store.dispatch`', () => {
+            setupStore({ reducers: { counter: counterReducer } });
+
+            let effectRunCount = 0;
+
+            TestBed.runInInjectionContext(() => {
+                effect(
+                    () => {
+                        effectRunCount++;
+                        if (effectRunCount < maxRunCount) {
+                            store.dispatch({ type: 'counter' });
+                        }
+                    },
+                    { allowSignalWrites: true }
+                );
+            });
+
+            TestBed.flushEffects();
+            expect(effectRunCount).toBe(1);
+
+            store.dispatch({ type: 'counter' });
+            TestBed.flushEffects();
+            expect(effectRunCount).toBe(1); // State changes should not trigger the effect
+        });
+
+        describe('RxJS effects', () => {
+            const someSignal = signal(1);
+            const handlerSpy = jest.fn();
+            let effectRunCount = 0;
+
+            function runInEffect(fn: () => void): void {
+                TestBed.runInInjectionContext(() =>
+                    effect(
+                        () => {
+                            effectRunCount++;
+                            fn();
+                        },
+                        { allowSignalWrites: true }
+                    )
+                );
+            }
+
+            function expectEffectDoesNotDependOnSomeSignal(): void {
+                TestBed.flushEffects();
+                expect(handlerSpy).toHaveBeenCalledTimes(1); // The RxJS effect did read the Signal
+
+                someSignal.update((v) => v + 1);
+                TestBed.flushEffects();
+                expect(effectRunCount).toBe(1);
+            }
+
+            beforeEach(() => {
+                handlerSpy.mockClear();
+                effectRunCount = 0;
+            });
+
+            it('should not make the `effect` depend on Signals which are read after `Store.dispatch`', () => {
+                setupStore();
+                const subscription = actions
+                    .pipe(ofType('load'))
+                    .subscribe(() => handlerSpy(someSignal()));
+
+                runInEffect(() => store.dispatch({ type: 'load' }));
+
+                expectEffectDoesNotDependOnSomeSignal();
+                subscription.unsubscribe();
+            });
+
+            it('should not make the `effect` depend on Signals which are read after `setState`', () => {
+                setupStore();
+                const fs = TestBed.runInInjectionContext(() =>
+                    createFeatureStore<CounterState>('setStateWithRxEffect', { counter: 1 })
+                );
+                const subscription = actions
+                    .pipe(ofType('@mini-rx/setStateWithRxEffect/set-state'))
+                    .subscribe(() => handlerSpy(someSignal()));
+
+                runInEffect(() => fs.setState({ counter: 2 }));
+
+                expectEffectDoesNotDependOnSomeSignal();
+                subscription.unsubscribe();
+            });
+
+            it('should not make the `effect` depend on Signals which are read by `rxEffect`', () => {
+                const fs = TestBed.runInInjectionContext(() =>
+                    createFeatureStore<CounterState>('rxEffectInEffect', { counter: 1 })
+                );
+                const load = fs.rxEffect<number>(tap(() => handlerSpy(someSignal())));
+
+                runInEffect(() => load(1));
+
+                expectEffectDoesNotDependOnSomeSignal();
+            });
+
+            it('should not make the `effect` depend on Signals which are read by `rxEffect` with an Observable', () => {
+                const fs = TestBed.runInInjectionContext(() =>
+                    createFeatureStore<CounterState>('rxEffectInEffect2', { counter: 1 })
+                );
+                const load = fs.rxEffect<number>(tap(() => handlerSpy(someSignal())));
+
+                runInEffect(() => load(of(1)));
+
+                expectEffectDoesNotDependOnSomeSignal();
+            });
+        });
+
+        it('should still make the `effect` depend on Signals which are read in the `setState` callback', () => {
+            const source = signal(1);
+
+            TestBed.runInInjectionContext(() => {
+                const fs = createFeatureStore<CounterState>('signalInCallback', { counter: 0 });
+                effect(() => fs.setState(() => ({ counter: source() })), {
+                    allowSignalWrites: true,
+                });
+
+                TestBed.flushEffects();
+                expect(fs.state.counter).toBe(1);
+
+                source.set(2);
+                TestBed.flushEffects();
+                expect(fs.state.counter).toBe(2);
+            });
+        });
+    });
+
+    it('should stop reading connected Signals when the component is destroyed', () => {
+        const source = signal(1);
+        const connectSpy = jest.fn();
+        const rxEffectSpy = jest.fn();
+
+        @Component({ template: '' })
+        class MyComponent {
+            private store = createFeatureStore<CounterState>('signalCleanup', counterInitialState);
+
+            constructor() {
+                this.store.connect({
+                    counter: computed(() => {
+                        connectSpy(source());
+                        return source();
+                    }),
+                });
+
+                this.store.rxEffect<number>((v$) => v$)(
+                    computed(() => {
+                        rxEffectSpy(source());
+                        return source();
+                    })
+                );
+            }
+        }
+
+        const fixture = TestBed.createComponent(MyComponent);
+        fixture.detectChanges();
+        source.set(2);
+        fixture.detectChanges();
+        expect(connectSpy.mock.calls).toEqual([[1], [2]]);
+        expect(rxEffectSpy.mock.calls).toEqual([[1], [2]]);
+
+        fixture.destroy();
+        source.set(3);
+        TestBed.flushEffects();
+        expect(connectSpy).toHaveBeenCalledTimes(2);
+        expect(rxEffectSpy).toHaveBeenCalledTimes(2);
     });
 });

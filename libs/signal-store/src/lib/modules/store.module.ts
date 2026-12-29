@@ -1,7 +1,7 @@
 import { inject, ModuleWithProviders, NgModule } from '@angular/core';
 import { Actions, AppState, FeatureConfig, Reducer, StoreConfig } from '@mini-rx/common';
 import { Store } from '../store';
-import { storeCore } from '../store-core';
+import { actions$, storeCore } from '../store-core';
 import {
     FEATURE_CONFIGS,
     FEATURE_NAMES,
@@ -46,7 +46,7 @@ export class StoreModule {
                 },
                 {
                     provide: Actions,
-                    useValue: storeCore.actions$,
+                    useValue: actions$,
                 },
             ],
         };
