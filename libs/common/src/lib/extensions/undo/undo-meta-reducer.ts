@@ -1,5 +1,5 @@
 import { Action, MetaReducer, Reducer } from '../../models';
-import { UNDO_ACTION } from './undo';
+import { isUndoAction } from './undo';
 
 interface ExecutedAction {
     action: Action;
@@ -14,20 +14,21 @@ export function createUndoMetaReducer(bufferSize: number): MetaReducer<any> {
     let hasInitialState = false;
 
     return (rootReducer: Reducer<any>): Reducer<any> => {
-        return (state: any, action: any) => {
+        return (state: any, action: Action) => {
             if (!hasInitialState) {
                 // The state before the first action is the starting point for replaying actions
                 // (e.g. the `initialState` from the store config)
                 initialState = state;
                 hasInitialState = true;
             }
-            if (action.type === UNDO_ACTION) {
-                // if the action is UNDO_ACTION,
+            if (isUndoAction(action)) {
+                const actionToUndo = action.payload;
+                // if the action is an UndoAction,
                 // then call all the actions again on their reducers,
                 // except the one we want to rollback
                 let newState: any = initialState;
                 const remainingActions = executedActions.filter(
-                    (eAct) => eAct.action !== action.payload
+                    (eAct) => eAct.action !== actionToUndo
                 );
                 if (remainingActions.length === executedActions.length) {
                     // The action is unknown or not in the buffer anymore: there is nothing to undo
@@ -44,7 +45,7 @@ export function createUndoMetaReducer(bufferSize: number): MetaReducer<any> {
             }
 
             const updatedState = rootReducer(state, action);
-            // push every action that isn't UNDO_ACTION
+            // push every action that isn't an UndoAction
             // (after calling the rootReducer: an action which throws an error did not update the state and must not be replayed)
             executedActions.push({ action, reducer: rootReducer });
             if (executedActions.length === bufferSize + 1) {
