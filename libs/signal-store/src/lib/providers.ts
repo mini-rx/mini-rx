@@ -1,9 +1,9 @@
 import {
+    ENVIRONMENT_INITIALIZER, // `provideEnvironmentInitializer` is only available in Angular 19+
     EnvironmentProviders,
     inject,
     makeEnvironmentProviders,
     Type,
-    provideEnvironmentInitializer,
 } from '@angular/core';
 import { Observable } from 'rxjs';
 import {
@@ -57,9 +57,11 @@ export function provideStore<T>(config: StoreConfig<T>): EnvironmentProviders {
             useValue: actions$,
         },
         { provide: STORE_PROVIDER, useFactory: rootStoreProviderFactory },
-        provideEnvironmentInitializer(() => {
-            inject(STORE_PROVIDER);
-        }),
+        {
+            provide: ENVIRONMENT_INITIALIZER,
+            multi: true,
+            useValue: () => inject(STORE_PROVIDER),
+        },
     ]);
 }
 
@@ -87,9 +89,11 @@ export function provideFeature<T>(
         { provide: FEATURE_REDUCERS, multi: true, useValue: reducer },
         { provide: FEATURE_CONFIGS, multi: true, useValue: config },
         { provide: FEATURE_PROVIDER, useFactory: featureProviderFactory },
-        provideEnvironmentInitializer(() => {
-            inject(FEATURE_PROVIDER);
-        }),
+        {
+            provide: ENVIRONMENT_INITIALIZER,
+            multi: true,
+            useValue: () => inject(FEATURE_PROVIDER),
+        },
     ]);
 }
 
@@ -122,9 +126,11 @@ export function provideEffects(
     return makeEnvironmentProviders([
         ...fromClassesWithEffectsToClassProviders(OBJECTS_WITH_EFFECTS, classesWithEffects),
         { provide: EFFECTS_PROVIDER, useFactory: effectsProviderFactory },
-        provideEnvironmentInitializer(() => {
-            inject(EFFECTS_PROVIDER);
-        }),
+        {
+            provide: ENVIRONMENT_INITIALIZER,
+            multi: true,
+            useValue: () => inject(EFFECTS_PROVIDER),
+        },
     ]);
 }
 
@@ -135,8 +141,10 @@ export function provideComponentStoreConfig(config: ComponentStoreConfig) {
             provide: COMPONENT_STORE_CONFIG_PROVIDER,
             useFactory: () => globalCsConfig.set(config),
         },
-        provideEnvironmentInitializer(() => {
-            inject(COMPONENT_STORE_CONFIG_PROVIDER);
-        }),
+        {
+            provide: ENVIRONMENT_INITIALIZER,
+            multi: true,
+            useValue: () => inject(COMPONENT_STORE_CONFIG_PROVIDER),
+        },
     ]);
 }
