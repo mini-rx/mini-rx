@@ -345,6 +345,7 @@ console.log the current action and the updated state
 ### What's included
 - `setState` update feature state directly with a minimum of boilerplate
 - `select` read feature state as Angular Signal
+- `signalState` read feature state via nested Angular Signals, e.g. `signalState.filter.query()`
 - `rxEffect` trigger side effects like API calls and handle race-conditions with RxJS flattening operators
     - effects can be triggered with Signals, Observables and Raw Values
 - `connect` connect external sources like Signals or Observables to your feature state
@@ -403,6 +404,41 @@ export class TodosStoreService extends FeatureStore<TodoState> {
 ```
 
 You can see that state is read via the `select` method. Instead of dispatching actions you use `setState` to update state directly with a minimum of boilerplate.
+
+### Read state with `signalState`
+`signalState` gives you direct access to the state as Angular Signals. There is a Signal for every property of the state, also for the properties of nested objects.
+
+```ts
+type TodoState = {
+  list: Todo[];
+  filter: { query: string; onlyDone: boolean };
+};
+
+export class TodosStoreService extends FeatureStore<TodoState> {
+  query: Signal<string> = this.signalState.filter.query;
+
+  filteredTodos: Signal<Todo[]> = computed(() =>
+    this.signalState.list().filter((item) => item.title.includes(this.query())),
+  );
+  // ...
+}
+```
+
+`signalState` can also be used directly in the template:
+
+```html
+<p>Search: {{ store.signalState.filter.query() }}</p>
+```
+
+Good to know:
+- `signalState()` returns the whole state
+- `signalState` is read-only: use `setState` to update state
+- `state` returns the current state as a plain value: it does not notify about state changes
+- Arrays, Maps, Sets, Dates etc. have one Signal, but no nested Signals
+- Optional properties have no Signal as long as they are missing in the state: `signalState.user?.()`. You can add the property to the initial state (`user: undefined`) to always have a Signal
+- `signalState` is available in Feature Stores and Component Stores
+
+_FYI_ `signalState` is based on the `DeepSignal` of [NgRx Signals](https://ngrx.io/guide/signals). It is not the same as the `signalState` function of NgRx, which creates state.
 
 ### Feature Store and Redux DevTools
 Feature Stores use Redux under the hood and their state becomes part of the global state object.

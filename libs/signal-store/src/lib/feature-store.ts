@@ -16,6 +16,7 @@ import {
 } from '@mini-rx/common';
 import { storeCore } from './store-core';
 import { createSelectableSignal } from './create-selectable-signal';
+import { createDeepSignal, DeepSignal } from './deep-signal';
 import { ComponentStoreLike } from './models';
 import { createRxEffectFn } from './create-rx-effect-fn';
 import { createConnectFn } from './create-connect-fn';
@@ -33,6 +34,7 @@ export class FeatureStore<StateType extends object> implements ComponentStoreLik
     get state(): StateType {
         return untracked(() => this._state());
     }
+    readonly signalState: DeepSignal<StateType> = createDeepSignal(this._state);
 
     private updateState: UpdateStateCallback<StateType> = (
         stateOrCallback: StateOrCallback<StateType>,
