@@ -75,4 +75,39 @@ describe('deepFreeze', () => {
         expect(Object.isFrozen(arrOfObjs[0])).toBe(true);
         expect(Object.isFrozen(arrOfObjs[1].nested)).toBe(true);
     });
+
+    it('should freeze nested objects also if the parent is already frozen', () => {
+        const child = { count: 1 };
+        const obj = { parent: Object.freeze({ child }) };
+        deepFreeze(obj);
+        expect(Object.isFrozen(child)).toBe(true);
+
+        const child2 = { count: 1 };
+        deepFreeze(Object.freeze({ child2 }));
+        expect(Object.isFrozen(child2)).toBe(true);
+    });
+
+    it('should handle circular references of already frozen objects', () => {
+        const child: { parent: any } = { parent: undefined };
+        const parent = { child };
+        child.parent = parent;
+        Object.freeze(parent);
+        Object.freeze(child);
+
+        expect(() => deepFreeze({ parent })).not.toThrow();
+    });
+
+    it('should not throw for typed arrays (which can not be frozen)', () => {
+        const typedArray = new Uint8Array([1, 2]);
+        const obj = { typedArray, nested: { count: 1 } };
+
+        expect(() => deepFreeze(obj)).not.toThrow();
+        expect(Object.isFrozen(obj)).toBe(true);
+        expect(Object.isFrozen(obj.nested)).toBe(true);
+        expect(obj.typedArray).toBe(typedArray);
+    });
+
+    it.each([undefined, null, 1, 'string', true])('should return primitive value %p', (value) => {
+        expect(deepFreeze(value)).toBe(value);
+    });
 });

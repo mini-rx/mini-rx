@@ -23,7 +23,7 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-import { InjectionToken, ModuleWithProviders, NgModule, Type, inject } from '@angular/core';
+import { inject, InjectionToken, ModuleWithProviders, NgModule, Type } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Action, Store } from 'mini-rx-store';
 import {
@@ -37,14 +37,20 @@ const OBJECTS_WITH_EFFECTS = new InjectionToken('@mini-rx/objectsWithEffects');
 @NgModule()
 export class EffectsModule {
     private store = inject(Store);
-    // ≥Make sure effects can select state from store, also if EffectsModule is registered before Store.forFeature
-    private storeRootModule = inject(StoreRootModule, { optional: true });
-    private storeFeatureModule = inject(StoreFeatureModule, { optional: true });
 
     constructor() {
-        const objectsWithEffects: any = inject(OBJECTS_WITH_EFFECTS);
+        // Make sure effects can select state from store, also if EffectsModule is registered before Store.forFeature
+        inject(StoreRootModule, { optional: true });
+        inject(StoreFeatureModule, { optional: true });
 
-        const effects = fromObjectsWithEffectsToEffects(objectsWithEffects);
+        // Not available if an empty array was registered
+        // `self` prevents registering the effects of the parent module again
+        const objectsWithEffects: any[] | null = inject<any[]>(OBJECTS_WITH_EFFECTS, {
+            optional: true,
+            self: true,
+        });
+
+        const effects = fromObjectsWithEffectsToEffects(objectsWithEffects ?? []);
         effects.forEach((effect: Observable<Action>) => {
             this.store.effect(effect);
         });

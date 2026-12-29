@@ -67,8 +67,7 @@ export function createRxEffect<
     return v as typeof v & HasEffectMetadata;
 }
 
-export function hasEffectMetaData(
-    param: Observable<Action>
-): param is Observable<Action> & HasEffectMetadata {
-    return Object.hasOwn(param, EFFECT_METADATA_KEY);
+export function hasEffectMetaData(param: unknown): param is Observable<Action> & HasEffectMetadata {
+    // `Object.hasOwn` throws for `undefined` and `null` (e.g. empty fields of a class with effects)
+    return param !== undefined && param !== null && Object.hasOwn(param, EFFECT_METADATA_KEY);
 }

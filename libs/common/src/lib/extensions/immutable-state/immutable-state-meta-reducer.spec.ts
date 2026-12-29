@@ -32,4 +32,16 @@ describe('immutableStateMetaReducer', () => {
         const state = frozenReducer({ counter: 1 }, { type: 'counterWithoutMutation' });
         expect(() => (state.counter = 123)).toThrow();
     });
+
+    it('should support state with typed arrays', () => {
+        const typedArray = new Uint8Array([1, 2]);
+        const reducer: Reducer<any> = immutableStateMetaReducer((state) => ({
+            ...state,
+            typedArray,
+        }));
+
+        const state = reducer({ counter: 1 }, { type: 'someAction' });
+        expect(state).toEqual({ counter: 1, typedArray });
+        expect(() => (state.counter = 123)).toThrow();
+    });
 });

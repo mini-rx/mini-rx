@@ -1,5 +1,4 @@
 import { BehaviorSubject, distinctUntilChanged, filter, map, Observable } from 'rxjs';
-import { isKey } from '@mini-rx/common';
 
 // Temporarily using an explicit ReturnType
 // with `"noPropertyAccessFromIndexSignature": true` in the TS config this would not be necessary (it that case the return type is inferred like in signal store)
@@ -18,13 +17,15 @@ function createSelectFn<StateType extends object>(
     function select<R>(mapFn: (state: StateType) => R): Observable<R>;
     function select<KeyType extends keyof StateType>(key: KeyType): Observable<StateType[KeyType]>;
     function select(mapFnOrKey?: any): Observable<any> {
-        if (!mapFnOrKey) {
+        if (mapFnOrKey === undefined) {
             return state$;
         }
         return state$.pipe(
-            map((state) => {
-                return isKey(state, mapFnOrKey) ? state[mapFnOrKey] : mapFnOrKey(state);
-            }),
+            map((state) =>
+                typeof mapFnOrKey === 'function'
+                    ? mapFnOrKey(state)
+                    : state[mapFnOrKey as keyof StateType]
+            ),
             distinctUntilChanged()
         );
     }

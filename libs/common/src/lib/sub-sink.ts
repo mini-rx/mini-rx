@@ -7,6 +7,7 @@ export function createSubSink() {
     return {
         set sink(sub: Subscription) {
             if (!subs) {
+                sub.unsubscribe(); // Do not leave the rejected subscription open
                 miniRxError('Store has already been destroyed.');
             }
             subs?.add(sub);

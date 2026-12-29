@@ -15,7 +15,7 @@ import {
     Reducer,
     StoreConfig,
 } from '@mini-rx/common';
-import { rxEffect, storeCore } from './store-core';
+import { actions$, rxEffect, storeCore } from './store-core';
 import { Store } from './store';
 import { globalCsConfig } from './component-store';
 import {
@@ -54,7 +54,7 @@ export function provideStore<T>(config: StoreConfig<T>): EnvironmentProviders {
         },
         {
             provide: Actions,
-            useValue: storeCore.actions$,
+            useValue: actions$,
         },
         { provide: STORE_PROVIDER, useFactory: rootStoreProviderFactory },
         provideEnvironmentInitializer(() => {
@@ -68,6 +68,9 @@ export function provideStore<T>(config: StoreConfig<T>): EnvironmentProviders {
 
 // Feature
 function featureProviderFactory(): void {
+    // Make sure that the store is configured before features are added, regardless of the order of the providers
+    inject(STORE_PROVIDER, { optional: true });
+
     const featureNames = inject(FEATURE_NAMES);
     const reducers = inject(FEATURE_REDUCERS);
     const configs = inject(FEATURE_CONFIGS);
@@ -98,6 +101,11 @@ export function provideFeature<T>(
 
 // Effects
 function effectsProviderFactory(): void {
+    // Make sure that the store and the feature states are initialized before the effects, regardless of the order of the providers:
+    // effects can select state from the store and they run after the state has been updated
+    inject(STORE_PROVIDER, { optional: true });
+    inject(FEATURE_PROVIDER, { optional: true });
+
     const objectsWithEffects = inject(OBJECTS_WITH_EFFECTS);
 
     const effects = fromObjectsWithEffectsToEffects(objectsWithEffects);
@@ -108,7 +116,15 @@ function effectsProviderFactory(): void {
 
 export function provideEffects(classesWithEffects: Type<any>[]): EnvironmentProviders;
 export function provideEffects(...classesWithEffects: Type<any>[]): EnvironmentProviders;
-export function provideEffects(...classesWithEffects: any[]): EnvironmentProviders {
+export function provideEffects(
+    ...classesWithEffectsOrArray: (Type<any> | Type<any>[])[]
+): EnvironmentProviders {
+    const classesWithEffects: Type<any>[] = classesWithEffectsOrArray.flat();
+
+    if (!classesWithEffects.length) {
+        return makeEnvironmentProviders([]);
+    }
+
     return makeEnvironmentProviders([
         ...fromClassesWithEffectsToClassProviders(OBJECTS_WITH_EFFECTS, classesWithEffects),
         { provide: EFFECTS_PROVIDER, useFactory: effectsProviderFactory },

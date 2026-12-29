@@ -1,4 +1,4 @@
-import { ComponentStoreExtension, MetaReducer } from './models';
+import { ComponentStoreExtension, MetaReducer, StoreExtension } from './models';
 import { ExtensionId } from './enums';
 import { calculateExtensions } from './calculate-extensions';
 class MockLoggerExtension implements ComponentStoreExtension {
@@ -64,5 +64,34 @@ describe('calculateExtensions', () => {
         const extensionsSorted = calculateExtensions({ extensions });
         expect(extensionsSorted[0]).toBe(extensions[1]);
         expect(extensionsSorted[1]).toBe(extensions[0]);
+    });
+
+    it('should support custom extensions with a string id', () => {
+        class CustomExtension extends StoreExtension implements ComponentStoreExtension {
+            hasCsSupport = true as const;
+
+            constructor(public id: string) {
+                super();
+            }
+
+            init(): MetaReducer<any> {
+                return (v) => v;
+            }
+        }
+
+        const localExtensions = [new CustomExtension('my-company/extension1')];
+        const globalExtensions = [
+            new CustomExtension('my-company/extension1'), // Overwritten by the local extension
+            new CustomExtension('my-company/extension2'),
+        ];
+
+        const extensions = calculateExtensions(
+            { extensions: localExtensions },
+            { extensions: globalExtensions }
+        );
+
+        expect(extensions.length).toBe(2);
+        expect(extensions[0]).toBe(localExtensions[0]);
+        expect(extensions[1]).toBe(globalExtensions[1]);
     });
 });

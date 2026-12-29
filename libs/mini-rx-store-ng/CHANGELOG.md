@@ -2,6 +2,14 @@
 
 This file was generated using [@jscutlery/semver](https://github.com/jscutlery/semver).
 
+## [5.0.1](https://github.com/spierala/mini-rx-store/compare/mini-rx-store-ng-5.0.0...mini-rx-store-ng-5.0.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **common:** ignore empty class fields when registering effects ([ea8fe11](https://github.com/spierala/mini-rx-store/commit/ea8fe118c4a8698f89f2e82978592cd3de64a949))
+* **signal-store, mini-rx-store-ng:** support empty array in EffectsModule.register ([09b07ba](https://github.com/spierala/mini-rx-store/commit/09b07ba901cb2e12126cc75e9e7b2325dd13520e))
+
 ## [5.0.0](https://github.com/spierala/mini-rx-store/compare/mini-rx-store-ng-5.0.0-alpha.0...mini-rx-store-ng-5.0.0) (2025-01-27)
 
 ## [5.0.0-alpha.0](https://github.com/spierala/mini-rx-store/compare/mini-rx-store-ng-4.0.0...mini-rx-store-ng-5.0.0-alpha.0) (2024-12-11)

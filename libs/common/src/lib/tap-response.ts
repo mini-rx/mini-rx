@@ -33,7 +33,7 @@ type TapResponseObj<T> = {
     finalize?: () => void;
 };
 
-export function tapResponse<T>(obj?: TapResponseObj<T>): (source: Observable<T>) => Observable<T>;
+export function tapResponse<T>(obj: TapResponseObj<T>): (source: Observable<T>) => Observable<T>;
 export function tapResponse<T>(
     next: (next: T) => void,
     error: (error: any) => void,

@@ -4,7 +4,7 @@ import { ExtensionId, ExtensionSortOrder } from './enums';
 export type AppState = Record<string, any>;
 
 export abstract class StoreExtension {
-    abstract id: ExtensionId;
+    abstract id: ExtensionId | string; // Custom extensions should use a unique string (e.g. 'my-company/my-extension')
     sortOrder: ExtensionSortOrder = ExtensionSortOrder.DEFAULT;
 
     abstract init(): MetaReducer<any> | void;
