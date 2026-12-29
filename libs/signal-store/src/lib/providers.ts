@@ -58,10 +58,7 @@ export function provideStore<T>(config: StoreConfig<T>): EnvironmentProviders {
         },
         { provide: STORE_PROVIDER, useFactory: rootStoreProviderFactory },
         provideEnvironmentInitializer(() => {
-            const initializerFn = (() => {
-                return () => inject(STORE_PROVIDER);
-            })();
-            return initializerFn();
+            inject(STORE_PROVIDER);
         }),
     ]);
 }
@@ -91,10 +88,7 @@ export function provideFeature<T>(
         { provide: FEATURE_CONFIGS, multi: true, useValue: config },
         { provide: FEATURE_PROVIDER, useFactory: featureProviderFactory },
         provideEnvironmentInitializer(() => {
-            const initializerFn = (() => {
-                return () => inject(FEATURE_PROVIDER);
-            })();
-            return initializerFn();
+            inject(FEATURE_PROVIDER);
         }),
     ]);
 }
@@ -129,10 +123,7 @@ export function provideEffects(
         ...fromClassesWithEffectsToClassProviders(OBJECTS_WITH_EFFECTS, classesWithEffects),
         { provide: EFFECTS_PROVIDER, useFactory: effectsProviderFactory },
         provideEnvironmentInitializer(() => {
-            const initializerFn = (() => {
-                return () => inject(EFFECTS_PROVIDER);
-            })();
-            return initializerFn();
+            inject(EFFECTS_PROVIDER);
         }),
     ]);
 }
@@ -145,10 +136,7 @@ export function provideComponentStoreConfig(config: ComponentStoreConfig) {
             useFactory: () => globalCsConfig.set(config),
         },
         provideEnvironmentInitializer(() => {
-            const initializerFn = (() => {
-                return () => inject(COMPONENT_STORE_CONFIG_PROVIDER);
-            })();
-            return initializerFn();
+            inject(COMPONENT_STORE_CONFIG_PROVIDER);
         }),
     ]);
 }

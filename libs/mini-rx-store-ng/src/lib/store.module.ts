@@ -35,7 +35,7 @@ export function storeFactory(config: StoreConfig<Record<string, any>>) {
 
 @NgModule()
 export class StoreRootModule {
-    private store = inject(Store);
+    private store = inject(Store); // Make sure store is initialized also if it is NOT injected in other services/components
 }
 
 @NgModule()
