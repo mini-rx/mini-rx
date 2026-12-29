@@ -5,8 +5,7 @@
         "module": "preserve",
         "types": ["jest", "node"],
         "target": "es2016",
-        "moduleResolution": "bundler",
-        "isolatedModules": true
+        "moduleResolution": "bundler"
     },
     "files": ["src/test-setup.ts"],
     "include": ["**/*.test.ts", "**/*.spec.ts", "**/*.d.ts", "jest.config.ts"],
