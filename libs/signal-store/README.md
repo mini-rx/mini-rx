@@ -81,7 +81,7 @@ The Redux pattern is great to manage state at large scale. MiniRx Signal Store o
 You define Actions like this:
 
 ```ts
-import { action, payload } from 'ts-action';
+import { action, payload } from '@mini-rx/signal-store';
 import { Product } from '../models';
 
 export const loadProducts = action('[Products] load');
@@ -96,13 +96,12 @@ export const deleteProduct = action(
   payload<{ id: number }>(),
 );
 ```
-_FYI_ the powerful [ts-action](https://www.npmjs.com/package/ts-action) library is used to create actions with less boilerplate.
 
 ### Reducer
 Defining a reducer looks like this:
 
 ```ts
-import { on, reducer } from 'ts-action';
+import { on, reducer } from '@mini-rx/signal-store';
 import { ProductsState } from './index';
 import {
   deleteProduct,
@@ -125,7 +124,6 @@ export const productReducer = reducer(
   })),
 );
 ```
-_FYI_ the powerful [ts-action](https://www.npmjs.com/package/ts-action) library is used to create reducers with less boilerplate.
 
 ### Effects
 You create an effect like this:
@@ -139,8 +137,8 @@ import {
   Actions,
   createRxEffect,
   mapResponse,
+  ofType,
 } from '@mini-rx/signal-store';
-import { ofType } from 'ts-action-operators';
 import { ProductApiService } from '../product-api.service';
 import { mergeMap } from 'rxjs';
 import {

@@ -1,3 +1,6 @@
+export { action, ActionCreator, payload, props } from './lib/action';
+export { on, reducer } from './lib/reducer';
+export { toPayload } from './lib/to-payload';
 export { miniRxNameSpace, componentStoreFeatureKey } from './lib/constants';
 export { createSubSink } from './lib/sub-sink';
 export { createMiniRxActionType } from './lib/create-mini-rx-action-type';

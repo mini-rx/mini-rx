@@ -51,8 +51,6 @@
         "ngx-toastr": "^20.0.5",
         "rollup": "4.62.2",
         "rxjs": "7.8.1",
-        "ts-action": "^11.0.0",
-        "ts-action-operators": "^9.1.1",
         "tslib": "^2.3.0",
         "zone.js": "0.16.4",
         "uuid": "8.3.2"

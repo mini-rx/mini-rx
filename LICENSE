@@ -79,3 +79,8 @@ See the file for details.
 This repository includes a file "generate-id.ts" originally copied from
 https://github.com/ai/nanoid/blob/main/non-secure/index.js, MIT licensed.
 See the file for details.
+
+The files "action.ts", "reducer.ts", "of-type.ts" and "to-payload.ts" in
+libs/common/src/lib are based on ts-action and ts-action-operators.
+https://github.com/cartant/ts-action, MIT licensed.
+Copyright (c) 2017-2019 Nicholas Jamieson and contributors

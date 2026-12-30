@@ -1,5 +1,5 @@
 import { Product } from '../models/product';
-import { action, payload } from 'ts-action';
+import { action, payload } from '@mini-rx/signal-store';
 
 export const toggleProductCode = action('[Products] Toggle Product Code', payload<boolean>());
 export const selectProduct = action('[Products] Select Product', payload<Product>());
