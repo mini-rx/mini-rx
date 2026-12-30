@@ -345,6 +345,7 @@ console.log the current action and the updated state
 ### What's included
 - `setState` update feature state directly with a minimum of boilerplate
 - `select` read feature state as Angular Signal
+- `selectSignals` calculate something from the feature state, using nested Angular Signals
 - `rxEffect` trigger side effects like API calls and handle race-conditions with RxJS flattening operators
     - effects can be triggered with Signals, Observables and Raw Values
 - `connect` connect external sources like Signals or Observables to your feature state
@@ -403,6 +404,40 @@ export class TodosStoreService extends FeatureStore<TodoState> {
 ```
 
 You can see that state is read via the `select` method. Instead of dispatching actions you use `setState` to update state directly with a minimum of boilerplate.
+
+### Select state with `selectSignals`
+Use `selectSignals` to calculate something from the state. It works like `select`, but your function receives a Signal for every property of the state, also for the properties of nested objects.
+
+```ts
+type TodoState = {
+  list: Todo[];
+  filter: { query: string; onlyDone: boolean };
+};
+
+export class TodosStoreService extends FeatureStore<TodoState> {
+  filter: Signal<TodoState['filter']> = this.selectSignals('filter');
+  filteredTodos: Signal<Todo[]> = this.selectSignals(({ list, filter }) =>
+    list().filter((item) => item.title.includes(filter.query())),
+  );
+  // ...
+}
+```
+
+`filteredTodos` is only calculated again when `list` or `filter.query` changes. With `select`, it would be calculated again after every state change.
+
+Which one should I use?
+- `selectSignals('filter')`: select one property of the state (same as `select('filter')`)
+- `selectSignals(({ list, filter }) => ...)`: calculate something from the state
+- `select(memoizedSelector)`: reuse [memoized selectors](#memoized-selectors)
+
+Good to know:
+- Call the Signals inside of your function: `({ filter }) => filter()`
+- The Signals are read-only: use `setState` to update state
+- Arrays, Maps, Sets, Dates etc. have one Signal, but no nested Signals
+- Optional properties have no Signal as long as they are missing in the state: `(state) => state.user?.()`. You can add the property to the initial state (`user: undefined`) to always have a Signal
+- `selectSignals` is available in Feature Stores and Component Stores
+
+_FYI_ The nested Signals are based on the `DeepSignal` of [NgRx Signals](https://ngrx.io/guide/signals).
 
 ### Feature Store and Redux DevTools
 Feature Stores use Redux under the hood and their state becomes part of the global state object.

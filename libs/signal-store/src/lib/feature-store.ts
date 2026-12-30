@@ -16,6 +16,7 @@ import {
 } from '@mini-rx/common';
 import { storeCore } from './store-core';
 import { createSelectableSignal } from './create-selectable-signal';
+import { createSelectSignalsFn } from './create-select-signals-fn';
 import { ComponentStoreLike } from './models';
 import { createRxEffectFn } from './create-rx-effect-fn';
 import { createConnectFn } from './create-connect-fn';
@@ -70,6 +71,7 @@ export class FeatureStore<StateType extends object> implements ComponentStoreLik
     connect = createConnectFn(this.updateState);
     rxEffect = createRxEffectFn();
     select = createSelectableSignal(this._state).select;
+    selectSignals = createSelectSignalsFn(this._state);
 
     private destroy(): void {
         storeCore.removeFeature(this._featureKey);
