@@ -8,14 +8,20 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { AppRoutingModule } from './app-routing.module';
 import { TodosModule } from './modules/todos/todos.module';
 import { CounterModule } from './modules/counter/counter.module';
-import { StoreModule, ComponentStoreModule } from 'mini-rx-store-ng';
+import {
+    provideStore,
+    provideComponentStoreConfig,
+    provideFeature,
+    provideEffects,
+} from 'mini-rx-store-ng';
 import {
     ImmutableStateExtension,
     LoggerExtension,
     UndoExtension,
     ReduxDevtoolsExtension,
 } from 'mini-rx-store';
-import { ProductsStateModule } from './modules/products/state/products-state.module';
+import { ProductsEffects } from './modules/products/state/products.effects';
+import { productsReducer } from './modules/products/state/products.reducer';
 import { UserModule } from './modules/user/user.module';
 import { HashLocationStrategy, LocationStrategy } from '@angular/common';
 import { ToastrModule } from 'ngx-toastr';
@@ -32,8 +38,11 @@ import { PixelArtModule } from './modules/pixel-art/pixel-art.module';
         TodosModule,
         CounterModule,
         UserModule,
+        PixelArtModule,
+    ],
+    providers: [
         // TODO exclude extensions (ImmutableStateExtension, LoggerExtension) from production: https://ngrx.io/guide/store-devtools/recipes/exclude
-        StoreModule.forRoot({
+        provideStore({
             extensions: [
                 new ImmutableStateExtension(),
                 new UndoExtension(),
@@ -47,15 +56,13 @@ import { PixelArtModule } from './modules/pixel-art/pixel-art.module';
                 }),
             ],
         }),
-        ComponentStoreModule.forRoot({
+        provideComponentStoreConfig({
             extensions: [
                 // new LoggerExtension()
             ],
         }),
-        ProductsStateModule,
-        PixelArtModule,
-    ],
-    providers: [
+        provideFeature('products', productsReducer),
+        provideEffects(ProductsEffects),
         { provide: LocationStrategy, useClass: HashLocationStrategy },
         provideHttpClient(),
         // Must come after `provideHttpClient`: otherwise the in-memory API is not used
