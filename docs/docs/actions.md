@@ -82,5 +82,4 @@ store.dispatch(new RemoveTodo(1))
 The upcoming code examples use Class-based Action Creators.
 
 ### Ts-action
-With ts-action you can create actions and reducers with a minimum of boilerplate code.
-Read more in the [ts-action section](ts-action.md).
+Use the built-in [typed action and reducer helpers](ts-action.md) to infer action types in reducers and effects.

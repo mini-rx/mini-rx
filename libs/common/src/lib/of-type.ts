@@ -1,10 +1,42 @@
+/*!
+ * Based on ts-action-operators (https://github.com/cartant/ts-action).
+ *
+ * MIT License
+ *
+ * Copyright (c) 2017-2019 Nicholas Jamieson and contributors
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
 import { filter, OperatorFunction } from 'rxjs';
+import { ActionCreator } from './action';
 import { Action } from './models';
 
-export function ofType(...allowedTypes: string[]): OperatorFunction<Action, Action> {
-    return filter((action: Action) =>
-        allowedTypes.some((type) => {
-            return type === action.type;
-        })
-    );
+export function ofType<C extends [ActionCreator, ...ActionCreator[]]>(
+    ...creators: C
+): OperatorFunction<Action, ReturnType<C[number]>>;
+export function ofType(
+    ...allowedTypes: (string | ActionCreator)[]
+): OperatorFunction<Action, Action>;
+export function ofType(
+    ...allowedTypes: (string | ActionCreator)[]
+): OperatorFunction<Action, Action> {
+    const types = allowedTypes.map((type) => (typeof type === 'string' ? type : type.type));
+    return filter((action: Action) => types.includes(action.type));
 }

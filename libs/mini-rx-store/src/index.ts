@@ -36,5 +36,12 @@ export {
     tapResponse,
     createRxEffect as createEffect,
     hasEffectMetaData,
+    action,
+    ActionCreator,
+    payload,
+    props,
+    on,
+    reducer,
     ofType,
+    toPayload,
 } from '@mini-rx/common';

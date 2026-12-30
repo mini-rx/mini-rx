@@ -13,7 +13,7 @@ import {
     updateProductSuccess,
     updateSearch,
 } from './products.actions';
-import { on, reducer } from 'ts-action';
+import { on, reducer } from 'mini-rx-store';
 import { Product } from '../models/product';
 import { CartItem } from '../models/cart-item';
 

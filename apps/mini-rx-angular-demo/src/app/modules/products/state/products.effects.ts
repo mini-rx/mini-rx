@@ -1,7 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { mergeMap, startWith } from 'rxjs/operators';
-import { Action, Actions, createEffect, mapResponse, undo } from 'mini-rx-store';
-import { ofType, toPayload } from 'ts-action-operators';
+import { Action, Actions, createEffect, mapResponse, ofType, toPayload, undo } from 'mini-rx-store';
 import {
     createProduct,
     createProductFail,

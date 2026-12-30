@@ -24,7 +24,7 @@ MiniRx always tries to find the sweet spot between **powerful, simple and lightw
     -   Memoized Selectors
     -   Effects
     -   `mapResponse` operator: handle the side effect response in Effects
-    -   [Support for ts-action](ts-action): Create actions and reducers more efficiently
+    -   [Typed actions and reducers](ts-action)
 -   [Feature Store](fs-quick-start): Manage feature state directly with a minimum of boilerplate:
     - `setState()` update the feature state
     - `setInitialState()` initialize state lazily

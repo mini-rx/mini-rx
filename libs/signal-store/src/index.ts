@@ -40,4 +40,12 @@ export {
     UndoExtension,
     mapResponse,
     ReduxDevtoolsOptions,
+    action,
+    ActionCreator,
+    payload,
+    props,
+    on,
+    reducer,
+    ofType,
+    toPayload,
 } from '@mini-rx/common';
