@@ -34,6 +34,7 @@ import { StoreFeatureModule, StoreRootModule } from './store.module';
 import { rxEffect } from '../store-core';
 import { OBJECTS_WITH_EFFECTS } from '../injection-tokens';
 
+/** @deprecated Use provideEffects() instead. */
 @NgModule()
 export class EffectsModule {
     constructor() {

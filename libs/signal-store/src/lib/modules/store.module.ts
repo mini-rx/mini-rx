@@ -13,11 +13,13 @@ export function storeFactory(config: StoreConfig<AppState>) {
     return new Store(config);
 }
 
+/** @deprecated Use provideStore() instead. */
 @NgModule()
 export class StoreRootModule {
     private store = inject(Store); // Make sure store is initialized also if it is NOT injected in other services/components
 }
 
+/** @deprecated Use provideFeature() instead. */
 @NgModule()
 export class StoreFeatureModule {
     constructor() {
@@ -32,6 +34,7 @@ export class StoreFeatureModule {
     }
 }
 
+/** @deprecated Use provideStore() and provideFeature() instead. */
 @NgModule()
 export class StoreModule {
     static forRoot<T>(config: StoreConfig<T>): ModuleWithProviders<StoreRootModule> {
