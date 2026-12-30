@@ -23,45 +23,13 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-import { inject, InjectionToken, ModuleWithProviders, NgModule, Type } from '@angular/core';
-import { Observable } from 'rxjs';
-import { Action, Store } from 'mini-rx-store';
-import {
-    fromClassesWithEffectsToClassProviders,
-    fromObjectsWithEffectsToEffects,
-} from './effects-mapper';
-import { StoreFeatureModule, StoreRootModule } from './store.module';
+import { ModuleWithProviders, NgModule, Type } from '@angular/core';
+import { provideEffects } from './providers';
 
-const OBJECTS_WITH_EFFECTS = new InjectionToken('@mini-rx/objectsWithEffects');
-
+/** @deprecated Use provideEffects() instead. */
 @NgModule()
 export class EffectsModule {
-    private store = inject(Store);
-
-    constructor() {
-        // Make sure effects can select state from store, also if EffectsModule is registered before Store.forFeature
-        inject(StoreRootModule, { optional: true });
-        inject(StoreFeatureModule, { optional: true });
-
-        // Not available if an empty array was registered
-        // `self` prevents registering the effects of the parent module again
-        const objectsWithEffects: any[] | null = inject<any[]>(OBJECTS_WITH_EFFECTS, {
-            optional: true,
-            self: true,
-        });
-
-        const effects = fromObjectsWithEffectsToEffects(objectsWithEffects ?? []);
-        effects.forEach((effect: Observable<Action>) => {
-            this.store.effect(effect);
-        });
-    }
-
     static register(classesWithEffects: Type<any>[]): ModuleWithProviders<EffectsModule> {
-        return {
-            ngModule: EffectsModule,
-            providers: [
-                ...fromClassesWithEffectsToClassProviders(OBJECTS_WITH_EFFECTS, classesWithEffects),
-            ],
-        };
+        return { ngModule: EffectsModule, providers: [provideEffects(classesWithEffects)] };
     }
 }

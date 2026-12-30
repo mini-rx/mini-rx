@@ -731,11 +731,15 @@ export class ConnectComponent {
 ```
 
 ## Module-based applications
-Do you still use Angular Modules in your Angular applications? We got you covered!
 
-In module-based Apps you can use the classic module APIs: 
+The MiniRx Angular modules are deprecated. You can keep your Angular NgModules and move MiniRx registrations from `imports` to `providers`.
 
-`StoreModule.forRoot()`, `StoreModule.forFeature()`, `EffectsModule.register()` and `ComponentStoreModule.forRoot()`.
+| Deprecated registration | Replacement |
+| --- | --- |
+| `StoreModule.forRoot(config)` | `provideStore(config)` |
+| `StoreModule.forFeature(name, reducer, config)` | `provideFeature(name, reducer, config)` |
+| `EffectsModule.register([TodoEffects])` | `provideEffects(TodoEffects)` |
+| `ComponentStoreModule.forRoot(config)` | `provideComponentStoreConfig(config)` |
 
 ## Demos
 MiniRx was successfully tested in these projects:

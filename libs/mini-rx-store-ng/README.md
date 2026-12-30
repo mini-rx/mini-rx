@@ -2,13 +2,34 @@
 
 # Angular Integration for [MiniRx Store](https://github.com/spierala/mini-rx-store)
 
-Use MiniRx Store the Angular way:
+Register MiniRx in your Angular application providers. Inject `Store` and `Actions` from `mini-rx-store` in your components and services.
 
-- Configure the store using `StoreModule.forRoot()`
-- Register Feature States using `StoreModule.forFeature()`
-- Register Effects using `EffectsModule.register()`
-- Use Angular Dependency Injection for `Store` and `Actions`
-- Redux Devtools Extension
+```ts
+import { ApplicationConfig } from '@angular/core';
+import { provideStore, provideFeature, provideEffects } from 'mini-rx-store-ng';
+import { todosReducer, TodoEffects } from './todos';
+
+export const appConfig: ApplicationConfig = {
+    providers: [
+        provideStore({}),
+        provideFeature('todos', todosReducer),
+        provideEffects(TodoEffects),
+    ],
+};
+```
+
+### Migrating from deprecated Angular modules
+
+Move each registration from `imports` to `providers`. Existing modules remain available.
+
+| Deprecated registration | Replacement |
+| --- | --- |
+| `StoreModule.forRoot(config)` | `provideStore(config)` |
+| `StoreModule.forFeature(name, reducer, config)` | `provideFeature(name, reducer, config)` |
+| `EffectsModule.register([TodoEffects])` | `provideEffects(TodoEffects)` |
+| `ComponentStoreModule.forRoot(config)` | `provideComponentStoreConfig(config)` |
+
+`provideEffects` accepts an array or individual classes. You can also register features and effects in route providers.
 
 ### Getting Started
 
